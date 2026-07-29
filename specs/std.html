@@ -167,7 +167,7 @@
         <table>
           <tbody>
             <tr><th>文件</th><td>Software Test Design &amp; Case Specification（STD）</td><th>版本</th><td>1.0</td></tr>
-            <tr><th>受測產品</th><td>Document Tools</td><th>基準產物</th><td><code>document-tools.html</code></td></tr>
+            <tr><th>受測產品</th><td>Document Tools</td><th>基準產物</th><td><code>index.html</code></td></tr>
             <tr><th>需求基準</th><td><a href="prd.html">PRD</a>、<a href="srs.html">SRS</a></td><th>設計基準</th><td><a href="sdd.html">SDD</a></td></tr>
             <tr><th>治理基準</th><td><a href="stp.html">STP</a></td><th>基準日期</th><td>2026-07-29</td></tr>
           </tbody>
@@ -217,13 +217,13 @@
 
       <article class="card" id="std-com-001" style="margin-top:18px">
         <div class="card-head"><h3>SRS-FR-COM-001 · 三工作區與 Hash 導覽</h3><span class="status applicable">已自動化</span></div>
-        <p><strong>前置條件</strong>：頁面已用 <code>document-tools.html</code>（或 <code>#image</code>／<code>#pdf</code>／<code>#markdown</code>）開啟。<strong>測試資料</strong>：不需檔案，操作導覽本身。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：無，導覽案例不產生暫存資源。</p>
+        <p><strong>前置條件</strong>：頁面已用 <code>index.html</code>（或 <code>#image</code>／<code>#pdf</code>／<code>#markdown</code>）開啟。<strong>測試資料</strong>：不需檔案，操作導覽本身。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：無，導覽案例不產生暫存資源。</p>
         <div class="table-wrap compact">
           <table>
             <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
             <tbody>
               <tr><td class="trace">STD-COM-001-01（正常）</td><td>依序點擊圖片／PDF／Markdown 分頁，觀察面板與網址列。</td><td>每次點擊後 <code>location.hash</code> 與可見面板一致；<code>window.performance</code> 未出現 navigation entry（未整頁重新載入）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
-              <tr><td class="trace">STD-COM-001-02（邊界）</td><td>直接以 <code>document-tools.html#unknown</code> 開啟；改用瀏覽器上一頁／下一頁；以 Home／End／左右鍵切換分頁。</td><td>未知 Hash 時面板落在 <code>#image</code> 預設值；前進後退能正確還原對應面板；鍵盤導覽後只有目前分頁 <code>tabindex="0"</code>。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-COM-001-02（邊界）</td><td>直接以 <code>index.html#unknown</code> 開啟；改用瀏覽器上一頁／下一頁；以 Home／End／左右鍵切換分頁。</td><td>未知 Hash 時面板落在 <code>#image</code> 預設值；前進後退能正確還原對應面板；鍵盤導覽後只有目前分頁 <code>tabindex="0"</code>。</td><td><span class="auto-badge done">已自動化</span></td></tr>
               <tr><td class="trace">STD-COM-001-03（錯誤／例外）</td><td>在圖片工作區執行 1 MiB 批次壓縮進行中，切到 PDF 工作區再切回圖片工作區。</td><td>切回後圖片工作區的進度與結果未遺失、未重複觸發；PDF 工作區資料不受影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
             </tbody>
           </table>
@@ -529,18 +529,18 @@
 
       <article class="card" id="std-nfr-off-001" style="margin-top:16px">
         <div class="card-head"><h3>SRS-NFR-OFF-001 · 單檔離線與靜態部署</h3><span class="status applicable">已自動化</span></div>
-        <p><strong>前置條件</strong>：取得 <code>document-tools.html</code> 單一檔案。<strong>測試資料</strong>：不需額外檔案。<strong>環境</strong>：ENV-WEB-001（file://）／ENV-DEP-001（GitHub Pages 模擬子路徑）。<strong>清理動作</strong>：無。</p>
+        <p><strong>前置條件</strong>：取得 <code>index.html</code> 單一檔案。<strong>測試資料</strong>：不需額外檔案。<strong>環境</strong>：ENV-WEB-001（file://）／ENV-DEP-001（GitHub Pages 模擬子路徑）。<strong>清理動作</strong>：無。</p>
         <div class="table-wrap compact">
           <table>
             <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
             <tbody>
               <tr><td class="trace">STD-NFR-OFF-001-01（正常）</td><td>以 <code>file://</code> 直接雙擊開啟並操作三工作區核心流程。</td><td>不需建置、CDN 或網路即可完整操作；外部請求為 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
-              <tr><td class="trace">STD-NFR-OFF-001-02（邊界）</td><td>把 <code>document-tools.html</code> 放到模擬 <code>/owner/repository/docs/</code> 多層子路徑後開啟。</td><td>頁面正常載入且功能不受相對路徑深度影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-OFF-001-02（邊界）</td><td>把 <code>index.html</code> 放到模擬 <code>/owner/repository/docs/</code> 多層子路徑後開啟。</td><td>頁面正常載入且功能不受相對路徑深度影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
               <tr><td class="trace">STD-NFR-OFF-001-03（錯誤／例外）</td><td>在完全斷網環境下觸發 PDF 轉圖片，確認 PDF.js classic Worker 仍可用 Blob URL 建立。</td><td>Worker 成功建立並完成渲染，不因缺少網路而降級為假 Worker 或報錯。</td><td><span class="auto-badge done">已自動化</span></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-off-001">PRD-NFR-OFF-001</a> → <a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a> → <a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a>。STD-NFR-OFF-001-01／03 已由 <code>qa/pdfjs-embed.browser.mjs</code> 在 <code>file://</code> 下驗證通過；-02 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過，該腳本會把 <code>document-tools.html</code> 實際複製到模擬的 <code>owner/repository/docs/</code> 巢狀路徑並以 <code>file://</code> 開啟，核對三工作區可切換、無 page error。</p>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-off-001">PRD-NFR-OFF-001</a> → <a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a> → <a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a>。STD-NFR-OFF-001-01／03 已由 <code>qa/pdfjs-embed.browser.mjs</code> 在 <code>file://</code> 下驗證通過；-02 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過，該腳本會把 <code>index.html</code> 實際複製到模擬的 <code>owner/repository/docs/</code> 巢狀路徑並以 <code>file://</code> 開啟，核對三工作區可切換、無 page error。</p>
       </article>
 
       <article class="card" id="std-nfr-sec-001" style="margin-top:16px">

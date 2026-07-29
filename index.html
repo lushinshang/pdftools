@@ -875,6 +875,58 @@
       text-align: center;
     }
 
+    .header-actions {
+      display: flex;
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .doc-badge,
+    .download-page-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 13px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 750;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .doc-badge {
+      color: var(--brand-dark);
+      background: var(--brand-soft);
+      border: 1px solid var(--line);
+    }
+
+    .download-page-btn {
+      color: var(--text-soft);
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+
+    .download-page-btn:hover {
+      background: var(--brand-soft);
+    }
+
+    .footer-doc-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 14px;
+      margin-top: 8px;
+    }
+
+    .footer-doc-links a {
+      color: var(--text-soft);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
     @media (max-width: 760px) {
       .app-shell {
         width: min(100% - 20px, 1120px);
@@ -1014,9 +1066,19 @@
         <h1>離線文件工具箱</h1>
         <p class="subtitle">圖片、PDF 頁面與 Markdown 工具整合在同一頁；所有檔案只在目前瀏覽器分頁中處理。</p>
       </div>
-      <div class="privacy-badge" aria-label="隱私說明">
-        <span aria-hidden="true">🔒</span>
-        不上傳檔案
+      <div class="header-actions">
+        <div class="privacy-badge" aria-label="隱私說明">
+          <span aria-hidden="true">🔒</span>
+          不上傳檔案
+        </div>
+        <a class="doc-badge doc-links-removable" href="specs/prd.html" target="_blank" rel="noopener">
+          <span aria-hidden="true">📄</span>
+          規格文件
+        </a>
+        <button class="download-page-btn" id="download-page-btn" type="button">
+          <span aria-hidden="true">📥</span>
+          下載此頁面
+        </button>
       </div>
     </header>
 
@@ -1369,7 +1431,17 @@
       <button class="secondary-button" id="clear-workspace" type="button">清除目前工作區</button>
     </aside>
 
-    <footer class="app-footer">單一 HTML・本機處理・不使用外部服務</footer>
+    <footer class="app-footer">
+      <p>單一 HTML・本機處理・不使用外部服務</p>
+      <nav class="footer-doc-links doc-links-removable" id="footer-doc-links" aria-label="規格與測試文件">
+        <a href="specs/prd.html" target="_blank" rel="noopener">PRD 產品需求</a>
+        <a href="specs/srs.html" target="_blank" rel="noopener">SRS 系統需求</a>
+        <a href="specs/sdd.html" target="_blank" rel="noopener">SDD 技術設計</a>
+        <a href="specs/stp.html" target="_blank" rel="noopener">STP 測試計畫</a>
+        <a href="specs/std.html" target="_blank" rel="noopener">STD 測試設計</a>
+        <a href="specs/str.html" target="_blank" rel="noopener">STR 測試報告</a>
+      </nav>
+    </footer>
   </div>
 
   <script data-embedded-library="JSZip@3.10.1">
@@ -4395,6 +4467,24 @@ fn fs_main(in : VertexOutput) -> @location(0) vec4<f32> {
         panel.dispatchEvent(new CustomEvent("workspace:clear", { bubbles: true }));
         setStatus(`${workspaceNames[activeWorkspace]}的目前工作資料已清除。`);
       });
+
+      const downloadPageButton = document.getElementById("download-page-btn");
+      if (downloadPageButton) {
+        downloadPageButton.addEventListener("click", () => {
+          const clone = document.documentElement.cloneNode(true);
+          clone.querySelectorAll(".doc-links-removable").forEach((node) => node.remove());
+          const html = "<!doctype html>\n" + clone.outerHTML;
+          const blob = new Blob([html], { type: "text/html" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "index.html";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+      }
 
       window.addEventListener("hashchange", () => {
         showWorkspace(getWorkspaceFromHash());

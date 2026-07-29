@@ -162,7 +162,7 @@
         <table>
           <tbody>
             <tr><th>文件</th><td>Software Test Plan（STP）</td><th>版本</th><td>1.0</td></tr>
-            <tr><th>受測產品</th><td>Document Tools</td><th>基準產物</th><td><code>document-tools.html</code></td></tr>
+            <tr><th>受測產品</th><td>Document Tools</td><th>基準產物</th><td><code>index.html</code></td></tr>
             <tr><th>需求基準</th><td><a href="prd.html">PRD</a>、<a href="srs.html">SRS</a></td><th>設計基準</th><td><a href="sdd.html">SDD</a></td></tr>
             <tr><th>決策角色</th><td>產品負責人／使用者</td><th>品質負責</th><td>QA Lead</td></tr>
             <tr><th>基準日期</th><td>2026-07-29</td><th>適用版本</th><td>目前工作區可交付版本</td></tr>
@@ -613,7 +613,7 @@
         <div class="table-wrap compact">
           <table>
             <tbody>
-              <tr><th>前置條件</th><td>直接以 <code>file://</code> 開啟現行 <code>document-tools.html</code>；建立乾淨 context 並監測 dialog、頁面錯誤、HTTP(S)、WebSocket 與 Beacon。</td></tr>
+              <tr><th>前置條件</th><td>直接以 <code>file://</code> 開啟現行 <code>index.html</code>；建立乾淨 context 並監測 dialog、頁面錯誤、HTTP(S)、WebSocket 與 Beacon。</td></tr>
               <tr><th>輸入資料</th><td><code>&lt;script&gt;alert(1)&lt;/script&gt;</code>、<code>&lt;img src=x onerror=alert(2)&gt;</code>、<code>[x](javascript:alert(3))</code>、iframe／SVG 變體，並混入安全標題、表格與連結。</td></tr>
               <tr><th>測試步驟</th><td>1. 貼入 Markdown。2. 檢查即時預覽 DOM。3. 匯出 HTML 並在隔離頁開啟。4. 檢查危險節點／屬性、合法內容、dialog、錯誤與網路。</td></tr>
               <tr><th>預期結果</th><td>沒有 script、事件 handler 或 <code>javascript:</code> 執行；危險內容移除，安全內容保留；外部請求與頁面錯誤為 0。</td></tr>

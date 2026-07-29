@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const htmlPath = resolve(projectRoot, "document-tools.html");
+const htmlPath = resolve(projectRoot, "index.html");
 const libraries = [
   {
     name: "JSZip",
@@ -140,5 +140,5 @@ html = `${html.slice(0, vendorStart)}${dependencyRegion}\n${html.slice(appScript
 
 await writeFile(htmlPath, html, "utf8");
 console.log(
-  `Embedded ${libraries.length} fixed-version libraries and ${pdfJs.name} with its Worker in document-tools.html.`
+  `Embedded ${libraries.length} fixed-version libraries and ${pdfJs.name} with its Worker in index.html.`
 );

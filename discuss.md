@@ -1365,3 +1365,37 @@ document-tools.html
 ---
 *（目錄整理與 GitHub 公開上傳完成；repo 網址 <https://github.com/lushinshang/pdftools>，Pages 網址 <https://lushinshang.github.io/pdftools/>。）*
 
+---
+
+## 📌 階段三十四：`rename-index-doc-links` —— 改名 index.html、文件連結、離線下載
+
+- **時間**：2026-07-29
+- **短名稱**：`rename-index-doc-links`
+- **SDD**：`sdd/rename-index-doc-links/proposal.md`、`tasks.md`
+
+### 1. 緣起
+
+參考 `lushinshang/img-to-png` 的既有做法（讀取其完整 README 開發紀錄），使用者要求三件事：`document-tools.html` 改名為 `index.html`（GitHub Pages 根網址可直接開啟）、頁面加入連到 `specs/*.html` 六份文件的連結、提供「下載此頁面」產生自包含離線版本。img-to-png 的 README 明確記載了它的技術衝突（內嵌文件連結會讓單獨下載的檔案連結失效）與解法（下載時動態移除文件連結區塊），也記錄了它第一次實作時踩的坑（下載按鈕與被移除元素共用 class，導致 `addEventListener` 對 null 拋錯、下載版整個工具壞掉）——這正是本專案 `ops/LESSONS.md`（2026-07-28 條目）已經記錄過的同一種坑，實作時從一開始就避開。
+
+### 2. 意外發現並一併處理的兩個既有問題
+
+- **`scripts/build-spec-docs.mjs` 漂移**：這支腳本是 `specs/srs.html`／`specs/sdd.html` 的產生器，但 `resolve-std-findings` 任務直接手動編輯過這兩份文件（F-001 magic bytes、F-002 DOMPurify/CSP 分工），未同步回產生器，導致若重跑產生器會無聲蓋掉這些修正。詢問使用者後確認一併修復：把缺少的文字補進產生器的資料結構，重新產生後用 `diff` 比對確認只有預期的檔名改動，無其他非預期差異。
+- **`qa/spec-docs.browser.mjs` 既有 bug**：全量回歸測試時發現這支腳本執行失敗，`FileNotFoundError` 指向 `sdd/create-linked-spec-docs/requirements-map.md`——這是更早之前 `create-linked-spec-docs` 歸檔後就沒更新的殘留路徑，歸檔後到現在都沒被重跑過才沒被抓到。詢問使用者後確認一併修復路徑為歸檔後位置，重跑後 `exit 0`。
+
+### 3. 實作內容
+
+- `git mv document-tools.html index.html`；`scripts/embed-dependencies.mjs` 的 `htmlPath` 與訊息文字同步更新；連續建置雜湊一致（`36b40fd6...`，與改名前完全相同，證實改名沒有意外改動內容）。
+- 更新全部 11 支實際引用檔名的 `qa/*_browser.py`（`std_browser.py` 本身不引用）；12 支 `.browser.mjs` 全部重跑通過。
+- `.github/agents/test-author.md`、`impl-fixer.md` 的檔名引用同步更新。
+- `index.html` 新增：header 的 `doc-badge` 連結（指向 `specs/prd.html`）與「下載此頁面」按鈕；footer 擴充為含 PRD/SRS/SDD/STP/STD/STR 六份文件連結的 `#footer-doc-links` 區塊。下載按鈕**刻意不與**這些文件連結共用 `doc-links-removable` class，避開 img-to-png 踩過的坑。
+- 下載邏輯：`cloneNode(true)` → 移除 `.doc-links-removable` → 序列化 → Blob 下載為 `index.html`。CSP 未變動（非 hash-based，不需重算）。
+
+### 4. 驗證（含真實瀏覽器回歸測試，重現並確認未重蹈 img-to-png 的坑）
+
+- 寫一支臨時 Playwright 腳本（用完即刪，不留在專案內）驗證：header／footer 連結 href 正確；點擊下載按鈕攔截下載內容，確認不含文件連結區塊、不含 `specs/` 字串，但保留下載按鈕本身與核心功能元素；**把下載內容單獨存到一個全新、不含 `specs/` 資料夾的暫存目錄，以 `file://` 重新載入，確認 0 個 page error、工作區可切換、實際上傳測試圖片成功**——這正是 img-to-png 第一次踩坑的情境，本次驗證通過。
+- 全部 14 支 QA 腳本（12 支既有＋新增＋`spec-docs`＋`stp`）最終 `exit code 0`，零回歸。
+- `readme.md` 現行描述段落（專案目標、單一 HTML 架構、使用方式）更新為 `index.html`；**變更紀錄裡描述過去事件的段落維持原文不動**，只在末端新增本階段記錄。
+
+---
+*（`rename-index-doc-links` 已完成實作，等待使用者驗收；尚未歸檔。）*
+

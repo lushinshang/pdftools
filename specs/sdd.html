@@ -32,7 +32,7 @@
       <p class="muted">本文件描述 2026-07-29 的現行實作，不把歷史構想或未核准候選寫成已設計功能。</p>
     </div>
     <div class="spec-grid">
-      <div class="spec-field"><strong>系統產物</strong><span>document-tools.html，單一離線 HTML。</span></div>
+      <div class="spec-field"><strong>系統產物</strong><span>index.html，單一離線 HTML。</span></div>
       <div class="spec-field"><strong>實作語言</strong><span>HTML5、CSS、原生 JavaScript 與固定版本瀏覽器套件。</span></div>
       <div class="spec-field"><strong>上游規格</strong><span><a href="prd.html">PRD</a> 定義價值；<a href="srs.html">SRS</a> 定義可測行為。</span></div>
       <div class="spec-field"><strong>證據邊界</strong><span>自動 QA、SDD 驗收紀錄與待驗證環境分開登錄。</span></div>
@@ -334,7 +334,7 @@
       <div><span class="req-id">SDD-DEP-SINGLE-HTML-001</span><h3>單一 HTML 封裝</h3></div>
       <span class="badge done">現行設計</span>
     </div>
-    <p>最終 document-tools.html 內嵌 CSS、應用 JavaScript、六個固定版本執行依賴與 PDF.js Worker；沒有執行時相對資產，可由 file:// 或 GitHub Pages repository 子路徑開啟。</p>
+    <p>最終 index.html 內嵌 CSS、應用 JavaScript、六個固定版本執行依賴與 PDF.js Worker；沒有執行時相對資產，可由 file:// 或 GitHub Pages repository 子路徑開啟。</p>
     <div class="spec-field"><strong>邊界與清理</strong><span>GitHub Pages 只是靜態託管；檔案仍只在瀏覽器處理。</span></div>
     <div class="link-row"><a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a></div>
   </article>
@@ -375,7 +375,7 @@
     <div class="decision"><ul class="compact-list">
       <li>建置移除 source map 指向並安全轉義 literal script 結束標記。</li>
       <li>產物 CSP 維持 connect-src none；Worker 僅由同一 HTML 內嵌內容建立 blob: URL。</li>
-      <li>部署到 GitHub Pages 時使用相對路徑；document-tools.html 本身不依賴 repository 根目錄。</li>
+      <li>部署到 GitHub Pages 時使用相對路徑；index.html 本身不依賴 repository 根目錄。</li>
     </ul></div>
   </section>
   <section id="verification">

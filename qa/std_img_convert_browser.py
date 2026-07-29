@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-HTML_URL = (Path(__file__).parent.parent / "document-tools.html").resolve().as_uri()
+HTML_URL = (Path(__file__).parent.parent / "index.html").resolve().as_uri()
 
 
 def make_minimal_bmp_bytes():
@@ -193,7 +193,7 @@ def test_img_001_02(browser):
     items = page.evaluate(
         "() => document.querySelectorAll('.image-item').length"
     )
-    # F-001 修正後：document-tools.html 在解碼前先驗證 magic bytes，
+    # F-001 修正後：index.html 在解碼前先驗證 magic bytes，
     # BMP 偽裝 PNG 必須被拒絕，不得建立任何 imageEntries 項目。
     assert items == 0, f"BMP 偽裝 PNG 未被拒絕，itemCount={items}, status='{status_text}'"
     assert "無法讀取" in status_text or "已加入 0" in status_text, (

@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-HTML_URL = (Path(__file__).parent.parent / "document-tools.html").resolve().as_uri()
+HTML_URL = (Path(__file__).parent.parent / "index.html").resolve().as_uri()
 
 
 def make_page(browser):

@@ -86,7 +86,7 @@ def check_links(parsed):
 
 def check_traceability(parsed):
     matrix_text = (
-        PROJECT_ROOT / "sdd/create-linked-spec-docs/requirements-map.md"
+        PROJECT_ROOT / "sdd/archive/2026-07-29-create-linked-spec-docs/requirements-map.md"
     ).read_text(encoding="utf-8")
     rows = re.findall(
         r"^\| (PRD-(?:FR|NFR)-\S+) [^|]*\| "

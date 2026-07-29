@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-HTML_URL = (Path(__file__).parent.parent / "document-tools.html").resolve().as_uri()
+HTML_URL = (Path(__file__).parent.parent / "index.html").resolve().as_uri()
 
 
 def load_test_png(page, width=100, height=80, color="#cc8844"):

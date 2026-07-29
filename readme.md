@@ -12,7 +12,7 @@
 
 ## 專案目標
 
-建立一個可直接雙擊開啟、可放到 GitHub Pages、完全在瀏覽器本機處理檔案的 `document-tools.html`。第一版整合圖片、PDF 頁面與 Markdown 三個工作區。
+建立一個可直接雙擊開啟、可放到 GitHub Pages、完全在瀏覽器本機處理檔案的 `index.html`。第一版整合圖片、PDF 頁面與 Markdown 三個工作區。
 
 ## 隱私原則
 
@@ -49,7 +49,7 @@
 
 ## 目前專案狀態（2026-07-29）
 
-- 可交付成品為單一檔案 `document-tools.html`，可直接雙擊離線使用，也可部署至 GitHub Pages。
+- 可交付成品為單一檔案 `index.html`，可直接雙擊離線使用，也可部署至 GitHub Pages（GitHub Pages 根網址即可直接開啟，不需完整檔名）。原檔名 `document-tools.html` 已於 `rename-index-doc-links` 改名，詳見下方變更紀錄與規格章節。
 - `simplify-pdf-tools`、`compress-images-under-1mb`、`pdf-to-images` 與 `compress-pdf` 均已完成「提案 → 實作 → 歸檔」。
 - 基礎規格 `unified-document-tools` 的九條任務均已完成；資料保留於 `sdd/unified-document-tools/` 作為現行工具箱基準。
 - `create-linked-spec-docs` 已完成「提案 → 實作 → 歸檔」，互相追溯的 PRD、SRS、SDD 離線 HTML 為目前規格文件。
@@ -99,15 +99,15 @@
 最終使用者交付物為：
 
 ```text
-document-tools.html
+index.html
 ```
 
 頁面以 Hash 切換工作區：
 
 ```text
-document-tools.html#image
-document-tools.html#pdf
-document-tools.html#markdown
+index.html#image
+index.html#pdf
+index.html#markdown
 ```
 
 開發時可使用必要的模組化原始碼與建置腳本，但最終 HTML 必須內嵌 CSS、JavaScript 與固定版本依賴，不得在執行時下載外部資源。
@@ -126,10 +126,10 @@ document-tools.html#markdown
 
 ## 使用方式
 
-完成實作後可直接雙擊 `document-tools.html`，或將它放到 GitHub Pages。所有操作都在目前瀏覽器分頁中完成。
+完成實作後可直接雙擊 `index.html`，或將它放到 GitHub Pages。所有操作都在目前瀏覽器分頁中完成。頁面本身的 header／footer 也提供 PRD／SRS／SDD／STP／STD／STR 六份文件連結，並有「下載此頁面」按鈕可產生不含這些連結、可離線單獨使用的自包含版本。
 
 - GitHub 儲存庫（公開）：<https://github.com/lushinshang/pdftools>
-- GitHub Pages 線上版：<https://lushinshang.github.io/pdftools/document-tools.html>
+- GitHub Pages 線上版：<https://lushinshang.github.io/pdftools/>
 - 規格與測試文件線上版：<https://lushinshang.github.io/pdftools/specs/std.html>（其餘 PRD／SRS／SDD／STP／STR 同目錄）
 
 ## 已知限制
@@ -170,6 +170,7 @@ document-tools.html#markdown
 - STD 待自動化案例補齊（已歸檔）：[proposal.md](sdd/archive/2026-07-29-create-std-fixes/proposal.md)、[tasks.md](sdd/archive/2026-07-29-create-std-fixes/tasks.md)、[findings.md](sdd/archive/2026-07-29-create-std-fixes/findings.md)
 - STD findings 處理：圖片 magic bytes 驗證與 CSP／DOMPurify 規格文字修正（已歸檔）：[proposal.md](sdd/archive/2026-07-29-resolve-std-findings/proposal.md)、[tasks.md](sdd/archive/2026-07-29-resolve-std-findings/tasks.md)
 - 軟體測試報告 STR（已歸檔）：[proposal.md](sdd/archive/2026-07-29-create-str/proposal.md)、[tasks.md](sdd/archive/2026-07-29-create-str/tasks.md)
+- 主頁改名 index.html、加入規格文件連結與離線下載按鈕（已歸檔）：[proposal.md](sdd/archive/2026-07-29-rename-index-doc-links/proposal.md)、[tasks.md](sdd/archive/2026-07-29-rename-index-doc-links/tasks.md)
 
 ## 驗收方式
 
@@ -232,3 +233,7 @@ document-tools.html#markdown
 - 本次沒有修改 `document-tools.html`、`specs/prd.html`、`specs/srs.html` 或 `specs/sdd.html`。
 - `create-software-test-plan` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-create-software-test-plan/`；README 規格連結及 STP 文件狀態同步更新。
 - 補充 SSDLC 測試文件決策：STP 管理「為何、測什麼、如何治理與何時放行」，STD 負責「每項案例用什麼資料、步驟與 oracle 執行」；本專案建議後續建立 STD-lite，但目前尚未提案或排程。
+- 完成 `rename-index-doc-links`：`document-tools.html` 改名為 `index.html`（讓 GitHub Pages 根網址可直接開啟），頁面加入連到 `specs/prd.html`、`srs.html`、`sdd.html`、`stp.html`、`std.html`、`str.html` 六份規格文件的連結（header 徽章＋footer 區塊），並新增「下載此頁面」按鈕，下載時動態移除文件連結區塊，產生自包含的離線版本。
+- 參考 `lushinshang/img-to-png` 曾出現的 addEventListener-對-null 錯誤（下載按鈕與被移除元素共用 class，導致下載版整支腳本監聽器全數失效），本次刻意讓下載按鈕使用獨立 class、不共用 `.doc-links-removable`，並以真實瀏覽器離線回歸測試（全新不含 `specs/` 資料夾的暫存目錄、`file://` 重新載入）驗證 0 個 page error 且上傳功能正常，避免重蹈覆轍。
+- 過程中意外發現並修復兩個與本任務無關的既有問題：`scripts/build-spec-docs.mjs`（SRS／SDD 產生器）與現行 `specs/srs.html`／`specs/sdd.html` 內容已漂移（先前 `resolve-std-findings` 手動修改文件但未同步回產生器）；`qa/spec-docs.browser.mjs` 有一個 `create-linked-spec-docs` 歸檔後未更新的殘留路徑，導致該腳本自歸檔後即無法執行。
+- `rename-index-doc-links` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-rename-index-doc-links/`；README 規格連結同步更新為歸檔位置。

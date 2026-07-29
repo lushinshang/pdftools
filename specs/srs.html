@@ -32,7 +32,7 @@
       <p class="muted">本文件把 PRD 的產品價值轉成可測的系統行為；技術實作由 SDD 負責，不在此指定函式寫法。</p>
     </div>
     <div class="context-strip">
-      <div><strong>系統</strong>單一 document-tools.html，包含圖片、PDF、Markdown 三工作區。</div>
+      <div><strong>系統</strong>單一 index.html，包含圖片、PDF、Markdown 三工作區。</div>
       <div><strong>主要角色</strong>在本機瀏覽器選取檔案、調整設定並下載新產物的使用者。</div>
       <div><strong>外部系統</strong>沒有後端、CDN 或 API；檔案系統互動只透過瀏覽器選檔與下載。</div>
     </div>
@@ -403,7 +403,7 @@
     </div>
     <p class="shall">系統必須內嵌 CSS、JavaScript、固定版本依賴與 PDF.js Worker，可由 file:// 或 GitHub Pages 子路徑開啟。</p>
     <div class="spec-grid">
-      <div class="spec-field"><strong>前置條件</strong><span>取得 document-tools.html。</span></div>
+      <div class="spec-field"><strong>前置條件</strong><span>取得 index.html。</span></div>
       <div class="spec-field"><strong>輸出／後置</strong><span>執行時 HTTP／HTTPS 請求為 0。</span></div>
       <div class="spec-field"><strong>錯誤與邊界</strong><span>不得依賴網站根目錄、CDN 或外部字型。</span></div>
       <div class="spec-field"><strong>可測驗收</strong><span>Chrome file:// 自動 QA 的外部請求為 0；Pages 子路徑仍需部署檢查。</span></div>

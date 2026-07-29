@@ -18,7 +18,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
-HTML_URL = (Path(__file__).parent.parent / "document-tools.html").resolve().as_uri()
+HTML_URL = (Path(__file__).parent.parent / "index.html").resolve().as_uri()
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 
 
@@ -168,8 +168,8 @@ def test_nfr_off_001_02(browser):
     with tempfile.TemporaryDirectory() as tmp:
         nested = Path(tmp) / "owner" / "repository" / "docs"
         nested.mkdir(parents=True)
-        shutil.copy(PROJECT_ROOT / "document-tools.html", nested / "document-tools.html")
-        nested_url = (nested / "document-tools.html").as_uri()
+        shutil.copy(PROJECT_ROOT / "index.html", nested / "index.html")
+        nested_url = (nested / "index.html").as_uri()
         page.goto(nested_url)
         page.wait_for_load_state("load")
         page.wait_for_timeout(500)
@@ -452,12 +452,12 @@ def test_nfr_maint_001_02(browser):
 
     # F-003 修正：原版本誤改 package.json 頂層 version 欄位（該欄位不影響
     # scripts/embed-dependencies.mjs 的嵌入內容，雜湊必然不變，是無意義的假陽性）。
-    # 改為直接改動實際被內嵌進 document-tools.html 的 JSZip 原始碼檔案本身，
+    # 改為直接改動實際被內嵌進 index.html 的 JSZip 原始碼檔案本身，
     # 這才是「依賴內容差異」的真正來源；测试結束後精確還原原始 bytes。
     vendor_path = PROJECT_ROOT / "node_modules" / "jszip" / "dist" / "jszip.min.js"
     original_vendor_bytes = vendor_path.read_bytes()
 
-    original_html = (PROJECT_ROOT / "document-tools.html").read_bytes()
+    original_html = (PROJECT_ROOT / "index.html").read_bytes()
     original_hash = hashlib.sha256(original_html).hexdigest()
 
     modified_vendor_bytes = original_vendor_bytes + b"\n/* std-nfr-maint-001-02 probe */\n"
@@ -479,12 +479,12 @@ def test_nfr_maint_001_02(browser):
                 "note": "改動 JSZip 原始碼後建置失敗，雜湊比對無法執行",
                 "buildStderr": result.stderr[:300],
             }
-        rebuilt_html = (PROJECT_ROOT / "document-tools.html").read_bytes()
+        rebuilt_html = (PROJECT_ROOT / "index.html").read_bytes()
         rebuilt_hash = hashlib.sha256(rebuilt_html).hexdigest()
     finally:
         # 無論成功與否，先還原依賴原始碼
         vendor_path.write_bytes(original_vendor_bytes)
-        # 再用原始依賴內容重新建置，確保 document-tools.html 還原為修改前狀態
+        # 再用原始依賴內容重新建置，確保 index.html 還原為修改前狀態
         restore_result = subprocess.run(
             ["node", "scripts/embed-dependencies.mjs"],
             cwd=str(PROJECT_ROOT),
@@ -493,13 +493,13 @@ def test_nfr_maint_001_02(browser):
             timeout=60,
         )
 
-    restored_html = (PROJECT_ROOT / "document-tools.html").read_bytes()
+    restored_html = (PROJECT_ROOT / "index.html").read_bytes()
     restored_hash = hashlib.sha256(restored_html).hexdigest()
     assert restore_result.returncode == 0, (
-        f"還原建置失敗，document-tools.html 可能停留在修改狀態：{restore_result.stderr[:300]}"
+        f"還原建置失敗，index.html 可能停留在修改狀態：{restore_result.stderr[:300]}"
     )
     assert restored_hash == original_hash, (
-        f"還原後雜湊與原始雜湊不同，document-tools.html 可能未完全還原："
+        f"還原後雜湊與原始雜湊不同，index.html 可能未完全還原："
         f"original={original_hash[:16]}, restored={restored_hash[:16]}"
     )
     assert rebuilt_hash != original_hash, (

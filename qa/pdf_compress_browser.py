@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
 
 
-html_url = (Path(__file__).parent.parent / "document-tools.html").resolve().as_uri()
+html_url = (Path(__file__).parent.parent / "index.html").resolve().as_uri()
 page_errors = []
 external_requests = []
 

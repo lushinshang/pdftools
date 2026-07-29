@@ -102,7 +102,7 @@ const srsRequirements = [
   {
     id: "SRS-FR-IMG-001", title: "圖片格式轉換",
     prd: "PRD-FR-IMG-001", sdd: "SDD-CMP-IMAGE-PIPELINE-001", sddAnchor: "sdd-cmp-image-pipeline-001",
-    before: "使用者加入有效 PNG、JPG／JPEG 或 WebP。", shall: "系統必須以 Canvas 重新編碼為選定格式並核對輸出 Blob MIME。",
+    before: "使用者加入有效 PNG、JPG／JPEG 或 WebP。", shall: "系統必須以 Canvas 重新編碼為選定格式並核對輸出 Blob MIME；載入階段必須以 magic bytes 驗證輸入檔案的實際格式，內容與宣稱格式（副檔名或 MIME）不符時一律拒絕，不得僅憑瀏覽器格式嗅探結果視為有效圖片。",
     result: "副檔名、MIME 與實際資料一致。", error: "BMP、損壞圖片或瀏覽器不支援的編碼必須拒絕。",
     accept: "三種支援格式互轉後，以檔頭與 MIME 驗證輸出。", test: "TEST-IMG-CONVERT-001"
   },
@@ -207,14 +207,14 @@ const srsRequirements = [
   {
     id: "SRS-NFR-OFF-001", title: "單檔離線與靜態部署",
     prd: "PRD-NFR-OFF-001", sdd: "SDD-DEP-SINGLE-HTML-001", sddAnchor: "sdd-dep-single-html-001",
-    before: "取得 document-tools.html。", shall: "系統必須內嵌 CSS、JavaScript、固定版本依賴與 PDF.js Worker，可由 file:// 或 GitHub Pages 子路徑開啟。",
+    before: "取得 index.html。", shall: "系統必須內嵌 CSS、JavaScript、固定版本依賴與 PDF.js Worker，可由 file:// 或 GitHub Pages 子路徑開啟。",
     result: "執行時 HTTP／HTTPS 請求為 0。", error: "不得依賴網站根目錄、CDN 或外部字型。",
     accept: "Chrome file:// 自動 QA 的外部請求為 0；Pages 子路徑仍需部署檢查。", test: "TEST-OFFLINE-001"
   },
   {
     id: "SRS-NFR-SEC-001", title: "CSP 與內容安全",
     prd: "PRD-NFR-SEC-001", sdd: "SDD-SEC-CSP-001", sddAnchor: "sdd-sec-csp-001",
-    before: "頁面或輸出 HTML 開啟。", shall: "系統必須採 default-src none、connect-src none；只為必要 inline 樣式／腳本及 Blob Worker 開最小權限，並驗證輸入與 MIME。",
+    before: "頁面或輸出 HTML 開啟。", shall: "系統必須採 default-src none、connect-src none；只為必要 inline 樣式／腳本及 Blob Worker 開最小權限，並驗證輸入與 MIME。CSP 的 script-src unsafe-inline 是單一 HTML 架構讓內嵌應用程式邏輯得以執行的必要設定，本身不攔截合法 inline script 執行；Markdown 內容注入防護必須由 DOMPurify 清理管線負責，不得誤認為由 CSP 提供。",
     result: "無非預期連線或可執行注入。", error: "危險內容必須移除或拒絕。",
     accept: "靜態核對 CSP，並以 QA 稽核外部請求與危險 Markdown。", test: "TEST-SEC-001"
   },
@@ -292,7 +292,7 @@ const srsBody = `
       <p class="muted">本文件把 PRD 的產品價值轉成可測的系統行為；技術實作由 SDD 負責，不在此指定函式寫法。</p>
     </div>
     <div class="context-strip">
-      <div><strong>系統</strong>單一 document-tools.html，包含圖片、PDF、Markdown 三工作區。</div>
+      <div><strong>系統</strong>單一 index.html，包含圖片、PDF、Markdown 三工作區。</div>
       <div><strong>主要角色</strong>在本機瀏覽器選取檔案、調整設定並下載新產物的使用者。</div>
       <div><strong>外部系統</strong>沒有後端、CDN 或 API；檔案系統互動只透過瀏覽器選檔與下載。</div>
     </div>
@@ -511,7 +511,7 @@ const sddDesigns = [
     group: "security", id: "SDD-SEC-CSP-001", title: "最小權限 CSP",
     srs: ["SRS-NFR-SEC-001"],
     detail: "主文件 default-src 'none'、connect-src 'none'；只允許必要 inline script/style、blob:/data: 圖片與 blob: Worker，並禁止 object、frame、base 與 form action。",
-    boundary: "PDF.js Worker 以外不放寬網路；檔案類型、PDF 簽章、Canvas 輸出 MIME 與安全 HTML 另做應用層驗證。"
+    boundary: "PDF.js Worker 以外不放寬網路；檔案類型、PDF 簽章、Canvas 輸出 MIME 與安全 HTML 另做應用層驗證。script-src unsafe-inline 是單一 HTML 架構的必要設定（所有應用程式邏輯皆為 inline），不作為攔截惡意 inline script 的機制；防止 Markdown 內容注入變成可執行程式碼的責任在 DOMPurify 清理管線（見 SDD-SEC-MARKDOWN-001），不在 CSP。評估後不追求 hash-based CSP：對這個無後端、無 cookie、無 session 的離線工具，額外建置複雜度換來的邊際安全效益過低。"
   },
   {
     group: "lifecycle", id: "SDD-FLW-PDF-LIFECYCLE-001", title: "PDF.js Worker／Canvas／Blob 生命週期",
@@ -522,7 +522,7 @@ const sddDesigns = [
   {
     group: "deployment", id: "SDD-DEP-SINGLE-HTML-001", title: "單一 HTML 封裝",
     srs: ["SRS-NFR-OFF-001"],
-    detail: "最終 document-tools.html 內嵌 CSS、應用 JavaScript、六個固定版本執行依賴與 PDF.js Worker；沒有執行時相對資產，可由 file:// 或 GitHub Pages repository 子路徑開啟。",
+    detail: "最終 index.html 內嵌 CSS、應用 JavaScript、六個固定版本執行依賴與 PDF.js Worker；沒有執行時相對資產，可由 file:// 或 GitHub Pages repository 子路徑開啟。",
     boundary: "GitHub Pages 只是靜態託管；檔案仍只在瀏覽器處理。"
   },
   {
@@ -606,7 +606,7 @@ const sddBody = `
       <p class="muted">本文件描述 2026-07-29 的現行實作，不把歷史構想或未核准候選寫成已設計功能。</p>
     </div>
     <div class="spec-grid">
-      <div class="spec-field"><strong>系統產物</strong><span>document-tools.html，單一離線 HTML。</span></div>
+      <div class="spec-field"><strong>系統產物</strong><span>index.html，單一離線 HTML。</span></div>
       <div class="spec-field"><strong>實作語言</strong><span>HTML5、CSS、原生 JavaScript 與固定版本瀏覽器套件。</span></div>
       <div class="spec-field"><strong>上游規格</strong><span><a href="prd.html">PRD</a> 定義價值；<a href="srs.html">SRS</a> 定義可測行為。</span></div>
       <div class="spec-field"><strong>證據邊界</strong><span>自動 QA、SDD 驗收紀錄與待驗證環境分開登錄。</span></div>
@@ -652,7 +652,7 @@ const sddBody = `
     <div class="decision"><ul class="compact-list">
       <li>建置移除 source map 指向並安全轉義 literal script 結束標記。</li>
       <li>產物 CSP 維持 connect-src none；Worker 僅由同一 HTML 內嵌內容建立 blob: URL。</li>
-      <li>部署到 GitHub Pages 時使用相對路徑；document-tools.html 本身不依賴 repository 根目錄。</li>
+      <li>部署到 GitHub Pages 時使用相對路徑；index.html 本身不依賴 repository 根目錄。</li>
     </ul></div>
   </section>
   <section id="verification">
