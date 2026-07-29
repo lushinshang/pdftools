@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Document Tools 系統需求規格，定義可測的功能、錯誤與非功能需求。">
+  <title>SRS｜Document Tools 系統需求規格</title>
+  <style>:root { color-scheme: light; --paper: #f5f3ee; --surface: #fffdf9; --surface-strong: #ffffff; --ink: #172033; --muted: #5d6778; --line: #d8d7d2; --brand: #2457a7; --brand-soft: #eaf1ff; --accent: #8a4b16; --accent-soft: #fff1df; --success: #22643d; --success-soft: #e8f6ed; --removed: #93443e; --removed-soft: #fae9e7; --shadow: 0 16px 38px rgba(24, 34, 52, 0.08); --radius: 18px; } * { box-sizing: border-box; } html { scroll-behavior: smooth; } body { margin: 0; color: var(--ink); background: var(--paper); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif; font-size: 16px; line-height: 1.68; } a { color: var(--brand); text-underline-offset: 3px; } a:hover { text-decoration-thickness: 2px; } code { padding: 0.12rem 0.38rem; background: #edf0f5; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; } .doc-nav { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 60px; padding: 10px max(20px, calc((100vw - 1120px) / 2)); background: rgba(255, 253, 249, 0.95); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); } .doc-brand { font-weight: 850; letter-spacing: -0.02em; } .doc-links { display: flex; gap: 8px; } .doc-links a { padding: 7px 12px; border-radius: 999px; text-decoration: none; font-weight: 750; white-space: nowrap; } .doc-links a[aria-current="page"] { color: #fff; background: var(--brand); } .doc-links a:not([aria-current="page"]):hover { background: var(--brand-soft); } .page { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 58px 0 88px; } .hero { display: grid; gap: 22px; padding: clamp(28px, 5vw, 58px); color: #fff; background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.19), transparent 26%), linear-gradient(135deg, #173a72, #2457a7 58%, #537dbe); border-radius: 26px; box-shadow: var(--shadow); } .eyebrow { margin: 0; font-size: 0.78rem; font-weight: 850; letter-spacing: 0.12em; text-transform: uppercase; } h1 { max-width: 800px; margin: 0; font-size: clamp(2.2rem, 6vw, 3.55rem); line-height: 1.08; letter-spacing: -0.045em; text-wrap: balance; } .hero .lead { max-width: 760px; margin: 0; color: rgba(255,255,255,.88); font-size: 1.08rem; } .meta-row, .chip-row, .link-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .meta-row span { padding: 5px 10px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.24); border-radius: 999px; font-size: 0.82rem; } .section-nav { display: flex; gap: 8px; margin: 22px 0 0; padding: 10px; overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgba(24,34,52,.05); } .section-nav a { flex: 0 0 auto; padding: 7px 10px; border-radius: 8px; text-decoration: none; font-size: 0.86rem; font-weight: 750; } .section-nav a:hover { background: var(--brand-soft); } section { scroll-margin-top: 82px; margin-top: 58px; } .section-heading { max-width: 760px; margin-bottom: 22px; } h2 { margin: 0 0 9px; font-size: clamp(1.55rem, 4vw, 2.2rem); line-height: 1.22; letter-spacing: -0.03em; } h3 { margin: 0; font-size: 1.06rem; line-height: 1.35; } p { margin: 0.62em 0; } .muted { color: var(--muted); } .stats, .cards, .roles, .jobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .stat, .role, .job, .requirement, .notice, .decision { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(24,34,52,.045); } .stat { padding: 20px; } .stat strong { display: block; color: var(--brand); font-size: 1.8rem; } .stat span { color: var(--muted); font-size: 0.9rem; } .role, .job { padding: 20px; } .role p, .job p { color: var(--muted); } .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .requirement { padding: 20px; scroll-margin-top: 82px; } .requirement-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 12px; } .req-id { display: inline-block; margin-bottom: 6px; color: var(--brand); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; font-weight: 850; } .badge { display: inline-flex; align-items: center; width: max-content; padding: 4px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 850; white-space: nowrap; } .badge.done { color: var(--success); background: var(--success-soft); } .badge.pending { color: var(--accent); background: var(--accent-soft); } .badge.removed { color: var(--removed); background: var(--removed-soft); } .requirement p { color: var(--muted); } .link-row { margin-top: 14px; } .link-row a { padding: 5px 8px; background: var(--brand-soft); border-radius: 7px; text-decoration: none; font-size: 0.8rem; font-weight: 750; } .notice, .decision { padding: 22px; } .notice { border-left: 5px solid var(--accent); } .decision { border-left: 5px solid var(--brand); } .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; } .flow a { position: relative; display: grid; place-items: center; min-height: 86px; padding: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; text-align: center; text-decoration: none; font-weight: 800; } .flow a:not(:last-child)::after { position: absolute; right: -10px; content: "→"; color: var(--brand); z-index: 2; } .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(24,34,52,.045); } table { width: 100%; min-width: 850px; border-collapse: collapse; } th, td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 0.86rem; } th { color: var(--muted); background: #f3f5f8; font-size: 0.78rem; } tbody tr:last-child td { border-bottom: 0; } .compact-list { margin: 10px 0 0; padding-left: 1.25rem; } .compact-list li + li { margin-top: 7px; } footer { margin-top: 70px; padding-top: 20px; color: var(--muted); border-top: 1px solid var(--line); font-size: 0.85rem; } @media (max-width: 820px) { .stats, .roles, .jobs, .cards { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr 1fr; } .flow a::after { display: none; } } @media (max-width: 640px) { body { font-size: 15px; } .doc-nav { align-items: flex-start; flex-direction: column; gap: 6px; padding: 9px 16px; } .doc-links { width: 100%; overflow-x: auto; padding-bottom: 2px; } .page { width: min(100% - 24px, 1120px); padding-top: 22px; } .hero { padding: 26px 20px; border-radius: 18px; } .section-nav { position: sticky; top: 92px; z-index: 10; } section { scroll-margin-top: 154px; margin-top: 42px; } .requirement { scroll-margin-top: 154px; padding: 17px; } .requirement-head { align-items: flex-start; flex-direction: column; } .flow { grid-template-columns: 1fr; } table { min-width: 720px; } } .spec-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px; } .spec-field { padding:11px 12px; background:#f5f7fa; border-radius:10px; } .spec-field strong { display:block; margin-bottom:3px; color:var(--ink); font-size:.76rem; } .spec-field span { color:var(--muted); font-size:.88rem; } .requirement .shall { color:var(--ink); font-weight:700; } .context-strip { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; } .context-strip > div { padding:18px; background:var(--surface); border:1px solid var(--line); border-radius:14px; } .context-strip strong { display:block; margin-bottom:4px; color:var(--brand); } @media (max-width:820px) { .spec-grid,.context-strip { grid-template-columns:1fr; } }</style>
+</head>
+<body>
+  <nav class="doc-nav" aria-label="規格文件導覽">
+    <span class="doc-brand">Document Tools 規格中心</span>
+    <div class="doc-links"><a href="prd.html">PRD 產品需求</a>
+        <a href="srs.html" aria-current="page">SRS 系統需求</a>
+        <a href="sdd.html">SDD 技術設計</a></div>
+  </nav>
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">SRS</p>
+      <h1>Document Tools 系統需求規格</h1>
+      <p class="lead">把產品價值轉成可以驗收的系統行為，清楚列出前置、輸出、錯誤與證據，並雙向連接 PRD 與 SDD。</p>
+      <div class="meta-row" aria-label="文件資訊">
+        <span>文件 ID：SRS-DOC-001</span><span>版本：1.0</span>
+        <span>日期：2026-07-29</span><span>狀態：現行基準</span>
+      </div>
+    </header>
+    <nav class="section-nav" aria-label="本頁章節"><a href="#purpose">目的</a><a href="#terms">用語</a><a href="#requirements">閱讀方式</a><a href="#common">共通</a><a href="#image-requirements">圖片</a><a href="#pdf-requirements">PDF</a><a href="#markdown-requirements">Markdown</a><a href="#nonfunctional">非功能</a><a href="#error-catalog">錯誤</a><a href="#traceability">追溯</a></nav>
+    
+  <section id="purpose">
+    <div class="section-heading"><p class="eyebrow">01 · Purpose</p><h2>目的與系統邊界</h2>
+      <p class="muted">本文件把 PRD 的產品價值轉成可測的系統行為；技術實作由 SDD 負責，不在此指定函式寫法。</p>
+    </div>
+    <div class="context-strip">
+      <div><strong>系統</strong>單一 document-tools.html，包含圖片、PDF、Markdown 三工作區。</div>
+      <div><strong>主要角色</strong>在本機瀏覽器選取檔案、調整設定並下載新產物的使用者。</div>
+      <div><strong>外部系統</strong>沒有後端、CDN 或 API；檔案系統互動只透過瀏覽器選檔與下載。</div>
+    </div>
+  </section>
+  <section id="terms">
+    <div class="section-heading"><p class="eyebrow">02 · Terms</p><h2>規範用語</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>用語</th><th>本文件定義</th></tr></thead><tbody>
+      <tr><td>必須</td><td>現行強制需求；未符合即不通過驗收。</td></tr>
+      <tr><td>本機處理</td><td>資料只在目前分頁記憶體中處理，不上傳任何服務。</td></tr>
+      <tr><td>1 MiB</td><td>1,048,576 bytes；介面可顯示為 1 MB。</td></tr>
+      <tr><td>圖片化 PDF</td><td>每頁成為白底 JPG 後重建的有損 PDF，不保留原文件互動結構。</td></tr>
+      <tr><td>有效產物</td><td>完整建立、格式／MIME／頁數等必要條件通過後才可下載的 Blob。</td></tr>
+    </tbody></table></div>
+  </section>
+  <section id="requirements">
+    <div class="section-heading"><p class="eyebrow">03 · Requirement model</p><h2>需求閱讀方式</h2>
+      <p class="muted">每張卡片都有前置、強制行為、輸出、錯誤與驗收，並雙向連到 PRD 與 SDD。</p>
+    </div>
+    <div class="flow"><a href="prd.html#scope">來源 PRD</a><a href="#common">SRS 行為</a><a href="sdd.html#architecture">實作 SDD</a><a href="#verification">TEST 證據</a></div>
+  </section>
+  
+  <section id="common">
+    <div class="section-heading"><p class="eyebrow">Requirements</p><h2>共通與錯誤需求</h2></div>
+    <div class="cards"><article class="requirement" id="srs-fr-com-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-COM-001</span><h3>三工作區與 Hash 導覽</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須提供圖片、PDF、Markdown 三個工作區，以 #image、#pdf、#markdown 切換且不得重新載入頁面。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>頁面已開啟。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>只有目前工作區顯示，分頁狀態與 Hash 一致。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>未知 Hash 必須回到預設工作區。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>切換三個分頁後，各工作區資料保持隔離且頁面未重新載入。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-com-001">來源 PRD-FR-COM-001</a>
+      <a href="sdd.html#sdd-cmp-shell-001">實作 SDD-CMP-SHELL-001</a>
+      <a href="#verification">證據 TEST-SHELL-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-com-002">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-COM-002</span><h3>狀態、清除與下載</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須顯示可理解狀態，清除時只重設目前工作區並釋放其暫存；下載必須建立新檔。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>任一工作區已有檔案、結果或暫存網址。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>其他工作區不受影響，來源檔不被覆寫。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>沒有結果時不得提供假下載。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>清除前後比對其他工作區內容，並確認來源檔仍保持原樣。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-com-002">來源 PRD-FR-COM-002</a>
+      <a href="sdd.html#sdd-cmp-resource-001">實作 SDD-CMP-RESOURCE-001</a>
+      <a href="#verification">證據 TEST-RESOURCE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-err-com-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-ERR-COM-001</span><h3>錯誤隔離與禁止假成功</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須指出失敗對象與原因，不得宣稱成功或提供不完整產物。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>輸入損壞、格式錯誤、加密、超界、記憶體不足或批次部分失敗。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>有效項目可繼續使用，使用者可修正後重試。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>例外路徑仍必須釋放本次建立的資源。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>注入各類錯誤時，無頁面崩潰、無不完整下載，其他有效項目仍存在。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-com-003">來源 PRD-FR-COM-003</a>
+      <a href="sdd.html#sdd-flw-error-001">實作 SDD-FLW-ERROR-001</a>
+      <a href="#verification">證據 TEST-ERROR-001</a>
+    </div>
+  </article></div>
+  </section>
+
+  <section id="image-requirements">
+    <div class="section-heading"><p class="eyebrow">Requirements</p><h2>圖片工具需求</h2></div>
+    <div class="cards"><article class="requirement" id="srs-fr-img-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-IMG-001</span><h3>圖片格式轉換</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須以 Canvas 重新編碼為選定格式並核對輸出 Blob MIME；載入階段必須以 magic bytes 驗證輸入檔案的實際格式，內容與宣稱格式（副檔名或 MIME）不符時一律拒絕，不得僅憑瀏覽器格式嗅探結果視為有效圖片。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者加入有效 PNG、JPG／JPEG 或 WebP。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>副檔名、MIME 與實際資料一致。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>BMP、損壞圖片或瀏覽器不支援的編碼必須拒絕。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>三種支援格式互轉後，以檔頭與 MIME 驗證輸出。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-img-001">來源 PRD-FR-IMG-001</a>
+      <a href="sdd.html#sdd-cmp-image-pipeline-001">實作 SDD-CMP-IMAGE-PIPELINE-001</a>
+      <a href="#verification">證據 TEST-IMG-CONVERT-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-img-002">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-IMG-002</span><h3>尺寸、品質、一般壓縮與 JPG 背景</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須支援指定尺寸、維持比例、有損品質及 JPG 背景色，並顯示輸出尺寸與大小。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>圖片已成功解碼。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>輸出符合設定；透明區轉 JPG 時使用指定背景。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>無效尺寸或 Canvas 編碼失敗不得輸出。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>檢查尺寸比例、品質變化及透明角落的背景色。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-img-002">來源 PRD-FR-IMG-002</a>
+      <a href="sdd.html#sdd-cmp-image-pipeline-001">實作 SDD-CMP-IMAGE-PIPELINE-001</a>
+      <a href="#verification">證據 TEST-IMG-CONVERT-002</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-img-003">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-IMG-003</span><h3>單張與批次輸出</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須允許單張下載；多張成功結果必須依清單順序加入 ZIP。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>至少一張圖片處理成功。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>下載檔名安全且副檔名正確。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>批次個別失敗不得阻止成功項目，ZIP 不得包含失敗項。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>以成功與失敗混合批次核對 ZIP 項目與順序。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-img-003">來源 PRD-FR-IMG-003</a>
+      <a href="sdd.html#sdd-cmp-image-output-001">實作 SDD-CMP-IMAGE-OUTPUT-001</a>
+      <a href="#verification">證據 TEST-IMG-BATCH-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-img-004">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-IMG-004</span><h3>自動壓縮至 1 MiB</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須以 1,048,576 bytes 為上限；已達標保留原檔，超標先試原尺寸格式／品質，再按比例縮小。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者啟動 1 MB 目標處理。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>逐張顯示格式、尺寸、bytes、是否縮圖與是否達標。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>最低安全尺寸仍超標時必須標失敗，不能假稱達標。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>每個成功 Blob 必須不超過 1,048,576 bytes；失敗項不進入達標 ZIP。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-img-004">來源 PRD-FR-IMG-004</a>
+      <a href="sdd.html#sdd-cmp-image-target-001">實作 SDD-CMP-IMAGE-TARGET-001</a>
+      <a href="#verification">證據 TEST-IMG-1MIB-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-img-005">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-IMG-005</span><h3>圖片排序轉 PDF</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須依目前順序，以 A4、Letter 或圖片尺寸，套用方向、邊界、符合／填滿規則建立 PDF。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>至少一張有效圖片已加入並可排序。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>PDF 頁序與畫面順序一致。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>沒有有效圖片或 PDF 產生失敗時不得下載。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>調整圖片順序後核對輸出 PDF 頁序與版面設定。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-img-005">來源 PRD-FR-IMG-005</a>
+      <a href="sdd.html#sdd-cmp-image-pdf-001">實作 SDD-CMP-IMAGE-PDF-001</a>
+      <a href="#verification">證據 TEST-IMG-PDF-001</a>
+    </div>
+  </article></div>
+  </section>
+
+  <section id="pdf-requirements">
+    <div class="section-heading"><p class="eyebrow">Requirements</p><h2>PDF 頁面工具需求</h2></div>
+    <div class="cards"><article class="requirement" id="srs-fr-pdf-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-PDF-001</span><h3>未加密 PDF 管理與合併</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須顯示頁數並允許排序；只有至少兩檔時才能依清單順序合併。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者加入可解析且未加密的 PDF。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>輸出總頁數與頁序正確。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>單一檔案、損壞、加密或零頁 PDF 不得執行合併。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>兩檔合併後核對頁數與順序；移除至一檔時按鈕停用。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-pdf-001">來源 PRD-FR-PDF-001</a>
+      <a href="sdd.html#sdd-cmp-pdf-merge-001">實作 SDD-CMP-PDF-MERGE-001</a>
+      <a href="#verification">證據 TEST-PDF-MERGE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-pdf-002">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-PDF-002</span><h3>頁碼驗證與拆分</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須即時解析單頁、範圍與逗號群組，並支援選頁合成、逐頁分檔與多群組 ZIP。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>已選擇來源 PDF。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>輸出依使用者指定頁序建立。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>拆分頁碼空白、非法、反向或超過總頁數時必須指出原因並停用；只有 PDF 轉圖片的空白頁碼代表全部頁面。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>驗證合法範圍及空白、反向、越界情境；核對 2,1 的輸出順序。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-pdf-002">來源 PRD-FR-PDF-002</a>
+      <a href="sdd.html#sdd-cmp-pdf-split-001">實作 SDD-CMP-PDF-SPLIT-001</a>
+      <a href="#verification">證據 TEST-PDF-SPLIT-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-pdf-003">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-PDF-003</span><h3>PDF 轉 JPG／PNG</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須支援 JPG／PNG、1×～3× 與 JPG 品質，套用頁面旋轉並為 JPG 鋪白底，逐頁顯示進度。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>已選擇來源 PDF 與有效頁碼。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>單頁直接下載；多頁依輸出序號與補零頁碼打包 ZIP。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>頁碼錯誤、渲染失敗或操作取消時不得下載不完整輸出。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>驗證全頁、選頁、旋轉、白底、檔名、ZIP 與 Worker 清理。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-pdf-003">來源 PRD-FR-PDF-003</a>
+      <a href="sdd.html#sdd-cmp-pdf-image-output-001">實作 SDD-CMP-PDF-IMAGE-OUTPUT-001</a>
+      <a href="#verification">證據 TEST-PDF-IMAGE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-pdf-004">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-PDF-004</span><h3>PDF 圖片化壓縮</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須提供清晰 2×／0.88、平衡 1.5×／0.76、較小 1×／0.60，逐頁白底 JPG 並以 pt 保留頁序、尺寸與方向。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>已選來源並完成圖片化確認。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>建立另名圖片化 PDF，不覆寫來源。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>損壞、加密、零頁、Canvas 超限或記憶體不足時不得提供不完整下載。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>三預設處理掃描 PDF，並以混合頁面核對順序、尺寸與方向。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-pdf-004">來源 PRD-FR-PDF-004</a>
+      <a href="sdd.html#sdd-cmp-pdf-compress-001">實作 SDD-CMP-PDF-COMPRESS-001</a>
+      <a href="#verification">證據 TEST-PDF-COMP-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-pdf-005">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-PDF-005</span><h3>圖片化警告、確認與結果揭露</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須常駐警告：文字可能無法選取或搜尋，連結、表單、註解、附件、書籤、數位簽章及無障礙結構不保留；未勾選已保留原始 PDF 前不得執行，更換來源、清除或重載須重設確認。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者進入 PDF 壓縮區塊。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>結果顯示來源／輸出大小、比例、頁數及圖片化提示。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>輸出未變小時必須明列「輸出未縮小」且不得使用成功語意。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>驗證確認門檻、重設、縮小與反而變大兩種結果。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-pdf-005">來源 PRD-FR-PDF-005</a>
+      <a href="sdd.html#sdd-cmp-pdf-compress-ui-001">實作 SDD-CMP-PDF-COMPRESS-UI-001</a>
+      <a href="#verification">證據 TEST-PDF-COMP-002</a>
+    </div>
+  </article></div>
+  </section>
+
+  <section id="markdown-requirements">
+    <div class="section-heading"><p class="eyebrow">Requirements</p><h2>Markdown 工具需求</h2></div>
+    <div class="cards"><article class="requirement" id="srs-fr-md-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-MD-001</span><h3>Markdown 載入、編輯與儲存</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須在編輯器載入內容、保留可編輯文字並允許下載 Markdown 新檔。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者選擇 Markdown／文字檔或直接輸入。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>下載內容與目前編輯器一致。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>檔案讀取失敗必須保留既有內容並顯示原因。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>載入、修改、儲存後比對文字與檔名。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-md-001">來源 PRD-FR-MD-001</a>
+      <a href="sdd.html#sdd-cmp-markdown-001">實作 SDD-CMP-MARKDOWN-001</a>
+      <a href="#verification">證據 TEST-MD-EDITOR-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-md-002">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-MD-002</span><h3>安全即時預覽</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須以 marked 解析，再以 DOMPurify allowlist 清理，預覽與後續匯出共用清理結果。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>編輯器內容變更。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>安全內容即時顯示。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>script、事件屬性、javascript URL 與自動遠端資源不得進入結果。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>輸入危險 HTML 與 URL，確認不執行且不產生外部請求。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-md-002">來源 PRD-FR-MD-002</a>
+      <a href="sdd.html#sdd-sec-markdown-001">實作 SDD-SEC-MARKDOWN-001</a>
+      <a href="#verification">證據 TEST-MD-SEC-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-md-003">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-MD-003</span><h3>匯出獨立 HTML</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須輸出含必要樣式與安全內容的 standalone HTML。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>已有安全清理後內容。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>下載 HTML 可獨立開啟。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>不得重新使用未清理原始 HTML，也不得加入外部資源。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>離線開啟輸出並核對內容及零外部請求。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-md-003">來源 PRD-FR-MD-003</a>
+      <a href="sdd.html#sdd-cmp-markdown-export-001">實作 SDD-CMP-MARKDOWN-EXPORT-001</a>
+      <a href="#verification">證據 TEST-MD-EXPORT-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-fr-md-004">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-FR-MD-004</span><h3>瀏覽器列印／另存 PDF</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須建立列印用內容並呼叫瀏覽器原生列印流程。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>已有安全預覽內容。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>由瀏覽器提供列印或另存 PDF。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>工具不得宣稱控制瀏覽器實際檔名、儲存位置或跨瀏覽器分頁結果。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>現有 SDD 已記錄此流程；仍需另做跨瀏覽器人工驗證。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-fr-md-004">來源 PRD-FR-MD-004</a>
+      <a href="sdd.html#sdd-flw-markdown-print-001">實作 SDD-FLW-MARKDOWN-PRINT-001</a>
+      <a href="#verification">證據 TEST-MD-PRINT-001</a>
+    </div>
+  </article></div>
+  </section>
+
+  <section id="nonfunctional">
+    <div class="section-heading"><p class="eyebrow">Requirements</p><h2>非功能需求</h2></div>
+    <div class="cards"><article class="requirement" id="srs-nfr-priv-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-PRIV-001</span><h3>本機處理與零上傳</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須只在目前分頁記憶體處理，不得上傳後端、API、遙測或廣告服務。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>使用者加入任一檔案。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>重新載入後檔案內容不持久保存。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>任何功能不得以網路服務作降級方案。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>阻擋網路並監看請求，全部功能維持本機處理。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-priv-001">來源 PRD-NFR-PRIV-001</a>
+      <a href="sdd.html#sdd-sec-local-001">實作 SDD-SEC-LOCAL-001</a>
+      <a href="#verification">證據 TEST-OFFLINE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-nfr-off-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-OFF-001</span><h3>單檔離線與靜態部署</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須內嵌 CSS、JavaScript、固定版本依賴與 PDF.js Worker，可由 file:// 或 GitHub Pages 子路徑開啟。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>取得 document-tools.html。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>執行時 HTTP／HTTPS 請求為 0。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>不得依賴網站根目錄、CDN 或外部字型。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>Chrome file:// 自動 QA 的外部請求為 0；Pages 子路徑仍需部署檢查。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-off-001">來源 PRD-NFR-OFF-001</a>
+      <a href="sdd.html#sdd-dep-single-html-001">實作 SDD-DEP-SINGLE-HTML-001</a>
+      <a href="#verification">證據 TEST-OFFLINE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-nfr-sec-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-SEC-001</span><h3>CSP 與內容安全</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須採 default-src none、connect-src none；只為必要 inline 樣式／腳本及 Blob Worker 開最小權限，並驗證輸入與 MIME。CSP 的 script-src unsafe-inline 是單一 HTML 架構讓內嵌應用程式邏輯得以執行的必要設定，本身不攔截合法 inline script 執行；Markdown 內容注入防護必須由 DOMPurify 清理管線負責，不得誤認為由 CSP 提供。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>頁面或輸出 HTML 開啟。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>無非預期連線或可執行注入。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>危險內容必須移除或拒絕。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>靜態核對 CSP，並以 QA 稽核外部請求與危險 Markdown。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-sec-001">來源 PRD-NFR-SEC-001</a>
+      <a href="sdd.html#sdd-sec-csp-001">實作 SDD-SEC-CSP-001</a>
+      <a href="#verification">證據 TEST-SEC-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-nfr-perf-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-PERF-001</span><h3>進度、互斥與資源生命週期</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統必須防止 PDF 重型操作併發，逐頁顯示進度，並在完成、失敗、取消、清除與離開時釋放資源。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>執行圖片或 PDF 重型操作。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>不保留不必要的 Canvas、文件、Worker 或 Blob URL。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>不得承諾固定檔案大小或固定低記憶體。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>大型與中途清除 QA 後活動 Worker／URL 為 0。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-perf-001">來源 PRD-NFR-PERF-001</a>
+      <a href="sdd.html#sdd-flw-pdf-lifecycle-001">實作 SDD-FLW-PDF-LIFECYCLE-001</a>
+      <a href="#verification">證據 TEST-RESOURCE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-nfr-comp-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-COMP-001</span><h3>響應式與瀏覽器相容</h3></div>
+      <span class="badge pending">部分待驗證</span>
+    </div>
+    <p class="shall">系統必須提供桌面與手機可操作版面，排序亦須有不依賴拖曳的按鈕。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>以支援 File、Blob、Canvas、Worker 的現代瀏覽器開啟。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>主要控制可見、可點擊且狀態可讀。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>大型工作在行動裝置可能受限，必須誠實說明。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>目前只有 Chrome 桌面功能證據；手機 viewport 與其他瀏覽器列為待驗證。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-comp-001">來源 PRD-NFR-COMP-001</a>
+      <a href="sdd.html#sdd-dep-browser-001">實作 SDD-DEP-BROWSER-001</a>
+      <a href="#verification">證據 TEST-RESPONSIVE-001</a>
+    </div>
+  </article>
+<article class="requirement" id="srs-nfr-maint-001">
+    <div class="requirement-head">
+      <div><span class="req-id">SRS-NFR-MAINT-001</span><h3>固定版本、可重現建置與留痕</h3></div>
+      <span class="badge done">現行需求</span>
+    </div>
+    <p class="shall">系統依賴必須固定版本，連續建置可重現；變更先有 SDD 提案並保留 README／discuss 紀錄。</p>
+    <div class="spec-grid">
+      <div class="spec-field"><strong>前置條件</strong><span>維護者重新建置或修改功能。</span></div>
+      <div class="spec-field"><strong>輸出／後置</strong><span>產物可用 hash 比對，歷史紀錄不被清除。</span></div>
+      <div class="spec-field"><strong>錯誤與邊界</strong><span>版本漂移、外部依賴或無紀錄修改不得視為完成。</span></div>
+      <div class="spec-field"><strong>可測驗收</strong><span>連續兩次建置 hash 一致，離線 audit 無已知漏洞。</span></div>
+    </div>
+    <div class="link-row">
+      <a href="prd.html#prd-nfr-maint-001">來源 PRD-NFR-MAINT-001</a>
+      <a href="sdd.html#sdd-dep-build-001">實作 SDD-DEP-BUILD-001</a>
+      <a href="#verification">證據 TEST-BUILD-001</a>
+    </div>
+  </article></div>
+  </section>
+  <section id="error-catalog">
+    <div class="section-heading"><p class="eyebrow">04 · Error recovery</p><h2>錯誤情境目錄</h2></div>
+    <div class="notice"><ul class="compact-list">
+      <li>合併少於兩檔；拆分頁碼空白、非法、反向或越界。</li>
+      <li>圖片副檔名／MIME 不符、損壞、瀏覽器不支援輸出 MIME、Canvas 超限或編碼失敗。</li>
+      <li>1 MiB 處理到最低安全尺寸仍超標；批次只有部分項目成功。</li>
+      <li>PDF 損壞、加密、零頁、頁面無法渲染、ZIP／PDF 產生失敗或記憶體不足。</li>
+      <li>圖片化未勾確認、輸出反而變大、處理中清除或新操作使舊結果失效。</li>
+      <li>所有情境共同要求：中文明確提示、無假成功、無不完整下載、既有有效資料不被破壞、finally 清理。</li>
+    </ul></div>
+  </section>
+  <section id="verification">
+    <div class="section-heading"><p class="eyebrow">05 · Verification</p><h2>驗收與證據邊界</h2>
+      <p class="muted">自動 QA、SDD 驗收紀錄與待驗證項目不可混為一談。</p>
+    </div>
+    <div class="decision"><ul class="compact-list">
+      <li>Chrome 桌面 file:// 自動 QA：圖片 1 MiB、PDF 轉圖／合併／拆分、PDF 圖片化壓縮及外部請求稽核。</li>
+      <li>基準 SDD 驗收紀錄但無獨立 QA：一般圖片轉換／ZIP／圖片轉 PDF、Markdown 編輯／安全／匯出／列印。</li>
+      <li>待驗證：手機 viewport、Firefox／Safari／Edge、Markdown 列印跨瀏覽器結果與實際 GitHub Pages 部署。</li>
+    </ul></div>
+  </section>
+  <section id="traceability">
+    <div class="section-heading"><p class="eyebrow">06 · Traceability</p><h2>SRS 追溯矩陣</h2></div>
+    <div class="table-wrap"><table><thead><tr><th>來源 PRD</th><th>系統需求</th><th>實作 SDD</th><th>證據</th></tr></thead><tbody>
+  <tr>
+    <td><a href="prd.html#prd-fr-com-001">PRD-FR-COM-001</a></td>
+    <td><a href="#srs-fr-com-001">SRS-FR-COM-001</a></td>
+    <td><a href="sdd.html#sdd-cmp-shell-001">SDD-CMP-SHELL-001</a></td>
+    <td>TEST-SHELL-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-com-002">PRD-FR-COM-002</a></td>
+    <td><a href="#srs-fr-com-002">SRS-FR-COM-002</a></td>
+    <td><a href="sdd.html#sdd-cmp-resource-001">SDD-CMP-RESOURCE-001</a></td>
+    <td>TEST-RESOURCE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-com-003">PRD-FR-COM-003</a></td>
+    <td><a href="#srs-err-com-001">SRS-ERR-COM-001</a></td>
+    <td><a href="sdd.html#sdd-flw-error-001">SDD-FLW-ERROR-001</a></td>
+    <td>TEST-ERROR-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-img-001">PRD-FR-IMG-001</a></td>
+    <td><a href="#srs-fr-img-001">SRS-FR-IMG-001</a></td>
+    <td><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></td>
+    <td>TEST-IMG-CONVERT-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-img-002">PRD-FR-IMG-002</a></td>
+    <td><a href="#srs-fr-img-002">SRS-FR-IMG-002</a></td>
+    <td><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></td>
+    <td>TEST-IMG-CONVERT-002</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-img-003">PRD-FR-IMG-003</a></td>
+    <td><a href="#srs-fr-img-003">SRS-FR-IMG-003</a></td>
+    <td><a href="sdd.html#sdd-cmp-image-output-001">SDD-CMP-IMAGE-OUTPUT-001</a></td>
+    <td>TEST-IMG-BATCH-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-img-004">PRD-FR-IMG-004</a></td>
+    <td><a href="#srs-fr-img-004">SRS-FR-IMG-004</a></td>
+    <td><a href="sdd.html#sdd-cmp-image-target-001">SDD-CMP-IMAGE-TARGET-001</a></td>
+    <td>TEST-IMG-1MIB-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-img-005">PRD-FR-IMG-005</a></td>
+    <td><a href="#srs-fr-img-005">SRS-FR-IMG-005</a></td>
+    <td><a href="sdd.html#sdd-cmp-image-pdf-001">SDD-CMP-IMAGE-PDF-001</a></td>
+    <td>TEST-IMG-PDF-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-pdf-001">PRD-FR-PDF-001</a></td>
+    <td><a href="#srs-fr-pdf-001">SRS-FR-PDF-001</a></td>
+    <td><a href="sdd.html#sdd-cmp-pdf-merge-001">SDD-CMP-PDF-MERGE-001</a></td>
+    <td>TEST-PDF-MERGE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-pdf-002">PRD-FR-PDF-002</a></td>
+    <td><a href="#srs-fr-pdf-002">SRS-FR-PDF-002</a></td>
+    <td><a href="sdd.html#sdd-cmp-pdf-split-001">SDD-CMP-PDF-SPLIT-001</a></td>
+    <td>TEST-PDF-SPLIT-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-pdf-003">PRD-FR-PDF-003</a></td>
+    <td><a href="#srs-fr-pdf-003">SRS-FR-PDF-003</a></td>
+    <td><a href="sdd.html#sdd-cmp-pdf-image-output-001">SDD-CMP-PDF-IMAGE-OUTPUT-001</a></td>
+    <td>TEST-PDF-IMAGE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-pdf-004">PRD-FR-PDF-004</a></td>
+    <td><a href="#srs-fr-pdf-004">SRS-FR-PDF-004</a></td>
+    <td><a href="sdd.html#sdd-cmp-pdf-compress-001">SDD-CMP-PDF-COMPRESS-001</a></td>
+    <td>TEST-PDF-COMP-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-pdf-005">PRD-FR-PDF-005</a></td>
+    <td><a href="#srs-fr-pdf-005">SRS-FR-PDF-005</a></td>
+    <td><a href="sdd.html#sdd-cmp-pdf-compress-ui-001">SDD-CMP-PDF-COMPRESS-UI-001</a></td>
+    <td>TEST-PDF-COMP-002</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-md-001">PRD-FR-MD-001</a></td>
+    <td><a href="#srs-fr-md-001">SRS-FR-MD-001</a></td>
+    <td><a href="sdd.html#sdd-cmp-markdown-001">SDD-CMP-MARKDOWN-001</a></td>
+    <td>TEST-MD-EDITOR-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-md-002">PRD-FR-MD-002</a></td>
+    <td><a href="#srs-fr-md-002">SRS-FR-MD-002</a></td>
+    <td><a href="sdd.html#sdd-sec-markdown-001">SDD-SEC-MARKDOWN-001</a></td>
+    <td>TEST-MD-SEC-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-md-003">PRD-FR-MD-003</a></td>
+    <td><a href="#srs-fr-md-003">SRS-FR-MD-003</a></td>
+    <td><a href="sdd.html#sdd-cmp-markdown-export-001">SDD-CMP-MARKDOWN-EXPORT-001</a></td>
+    <td>TEST-MD-EXPORT-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-fr-md-004">PRD-FR-MD-004</a></td>
+    <td><a href="#srs-fr-md-004">SRS-FR-MD-004</a></td>
+    <td><a href="sdd.html#sdd-flw-markdown-print-001">SDD-FLW-MARKDOWN-PRINT-001</a></td>
+    <td>TEST-MD-PRINT-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-priv-001">PRD-NFR-PRIV-001</a></td>
+    <td><a href="#srs-nfr-priv-001">SRS-NFR-PRIV-001</a></td>
+    <td><a href="sdd.html#sdd-sec-local-001">SDD-SEC-LOCAL-001</a></td>
+    <td>TEST-OFFLINE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-off-001">PRD-NFR-OFF-001</a></td>
+    <td><a href="#srs-nfr-off-001">SRS-NFR-OFF-001</a></td>
+    <td><a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a></td>
+    <td>TEST-OFFLINE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-sec-001">PRD-NFR-SEC-001</a></td>
+    <td><a href="#srs-nfr-sec-001">SRS-NFR-SEC-001</a></td>
+    <td><a href="sdd.html#sdd-sec-csp-001">SDD-SEC-CSP-001</a></td>
+    <td>TEST-SEC-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-perf-001">PRD-NFR-PERF-001</a></td>
+    <td><a href="#srs-nfr-perf-001">SRS-NFR-PERF-001</a></td>
+    <td><a href="sdd.html#sdd-flw-pdf-lifecycle-001">SDD-FLW-PDF-LIFECYCLE-001</a></td>
+    <td>TEST-RESOURCE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-comp-001">PRD-NFR-COMP-001</a></td>
+    <td><a href="#srs-nfr-comp-001">SRS-NFR-COMP-001</a></td>
+    <td><a href="sdd.html#sdd-dep-browser-001">SDD-DEP-BROWSER-001</a></td>
+    <td>TEST-RESPONSIVE-001</td>
+  </tr>
+  <tr>
+    <td><a href="prd.html#prd-nfr-maint-001">PRD-NFR-MAINT-001</a></td>
+    <td><a href="#srs-nfr-maint-001">SRS-NFR-MAINT-001</a></td>
+    <td><a href="sdd.html#sdd-dep-build-001">SDD-DEP-BUILD-001</a></td>
+    <td>TEST-BUILD-001</td>
+  </tr></tbody></table></div>
+  </section>
+  <section id="excluded">
+    <div class="section-heading"><p class="eyebrow">07 · Excluded</p><h2>非現行系統需求</h2></div>
+    <div class="notice"><p>Metadata 已移除；OCR、PDF 文字擷取、PDF 頁面縮圖、PDF 加密／解密、Service Worker／PWA 未核准／未排程；BMP 已取消。詳見 <a href="prd.html#out-of-scope">PRD 非範圍</a>，這些項目不得出現在現行 SRS-FR。</p></div>
+  </section>
+
+    <footer>
+      <p>文件依據：現行 README、append-only 決策紀錄、已完成 SDD、實作與 QA 證據。需求 ID 建立後不得因章節排序而重編。</p>
+      <p><a href="sdd.html">下一份：SDD 技術設計 →</a></p>
+    </footer>
+  </main>
+</body>
+</html>

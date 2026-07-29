@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Document Tools｜軟體測試設計與案例規格書 STD</title>
+  <style>
+    :root{
+      --ink:#20212a;--muted:#666977;--paper:#f5f3ee;--surface:#fffefa;
+      --line:#dedbd2;--primary:#4338ca;--primary-soft:#eeedff;--accent:#0f766e;
+      --warn:#9a5b13;--warn-soft:#fff6df;--danger:#b42318;--danger-soft:#fff0ee;
+      --ok:#236b48;--ok-soft:#eaf7ef;--na:#6b7280;--na-soft:#f1f2f4;
+      --shadow:0 16px 44px rgba(35,32,50,.08);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:128px}
+    body{
+      margin:0;color:var(--ink);background:
+      radial-gradient(circle at 12% -8%,rgba(67,56,202,.11),transparent 28rem),
+      linear-gradient(180deg,#faf9f5 0,var(--paper) 32rem);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      font-size:16px;line-height:1.68;letter-spacing:0;
+    }
+    a{color:var(--primary);text-underline-offset:3px}
+    a:hover{color:#312e81}
+    code{padding:.12em .38em;border:1px solid #ddd9f7;border-radius:6px;background:#f6f4ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+    .doc-nav{
+      position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+      gap:18px;min-height:62px;padding:10px max(24px,calc((100vw - 1120px)/2));
+      border-bottom:1px solid rgba(222,219,210,.9);background:rgba(250,249,245,.94);backdrop-filter:blur(14px);
+    }
+    .brand{font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+    .doc-links{display:flex;gap:7px;align-items:center}
+    .doc-links a{padding:7px 12px;border-radius:999px;color:var(--muted);font-size:.9rem;font-weight:700;text-decoration:none}
+    .doc-links a:hover{background:#ece9e1;color:var(--ink)}
+    .doc-links a[aria-current="page"]{background:var(--primary);color:#fff}
+    .section-nav{
+      position:sticky;top:62px;z-index:25;display:flex;gap:5px;overflow-x:auto;
+      padding:8px max(24px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);
+      background:rgba(255,254,250,.96);scrollbar-width:thin;
+    }
+    .section-nav a{flex:0 0 auto;padding:6px 10px;border-radius:8px;color:var(--muted);font-size:.82rem;font-weight:700;text-decoration:none}
+    .section-nav a:hover{background:var(--primary-soft);color:var(--primary)}
+    .hero{max-width:1120px;margin:0 auto;padding:72px 24px 38px}
+    .eyebrow{margin:0 0 10px;color:var(--primary);font-size:.78rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+    h1,h2,h3{line-height:1.22;text-wrap:balance}
+    h1{max-width:850px;margin:0;font-size:clamp(2.45rem,7vw,4.3rem);letter-spacing:-.045em}
+    .lede{max-width:760px;margin:22px 0 0;color:#4f5260;font-size:1.16rem}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+    .pill,.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:.78rem;font-weight:800;line-height:1.2}
+    .pill{padding:7px 11px;border:1px solid var(--line);background:rgba(255,255,255,.74);color:#515360}
+    .status{padding:5px 9px}
+    .status.applicable{background:var(--ok-soft);color:var(--ok)}
+    .status.partial{background:var(--warn-soft);color:var(--warn)}
+    .status.conditional{background:var(--na-soft);color:var(--na)}
+    .status.critical{background:var(--danger-soft);color:var(--danger)}
+    main{max-width:1120px;margin:0 auto;padding:0 24px 90px}
+    section{margin-top:68px}
+    .section-heading{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:end;margin-bottom:24px}
+    .section-heading .eyebrow{margin:0 0 5px}
+    h2{margin:0;font-size:clamp(1.7rem,4vw,2.55rem);letter-spacing:-.025em}
+    h3{margin:0 0 8px;font-size:1.12rem}
+    p{margin:0 0 1em}
+    .callout{padding:20px 22px;border:1px solid #d9d5ff;border-left:5px solid var(--primary);border-radius:14px;background:var(--primary-soft)}
+    .callout.warn{border-color:#efd6a9;border-left-color:var(--warn);background:var(--warn-soft)}
+    .callout strong{display:block;margin-bottom:4px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{padding:21px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 8px 24px rgba(35,32,50,.035)}
+    .card p:last-child,.callout p:last-child{margin-bottom:0}
+    .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .card ul{margin:10px 0 0;padding-left:1.25rem}
+    .card li+li{margin-top:5px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+    table{width:100%;min-width:760px;border-collapse:collapse;font-size:.91rem;line-height:1.48}
+    th,td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+    th{background:#efede7;color:#4d4e59;font-size:.76rem;letter-spacing:.045em;text-transform:uppercase}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#faf9ff}
+    .compact table{min-width:620px}
+    .trace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;white-space:nowrap}
+    .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+    .flow-step{position:relative;padding:18px;border:1px solid #dcd8f8;border-radius:14px;background:linear-gradient(145deg,#fff,#f5f3ff)}
+    .flow-step:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;z-index:2;color:var(--primary);font-weight:900;transform:translate(50%,-50%)}
+    .flow-step b{display:block;margin-bottom:4px;color:var(--primary)}
+    .note{color:var(--muted);font-size:.9rem}
+    .auto-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800}
+    .auto-badge.done{background:var(--ok-soft);color:var(--ok)}
+    .auto-badge.pending{background:var(--warn-soft);color:var(--warn)}
+    .auto-badge.manual{background:var(--na-soft);color:var(--na)}
+    footer{padding:34px 24px;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:.86rem}
+    @media(max-width:780px){
+      html{scroll-padding-top:160px}
+      .doc-nav{align-items:flex-start;min-height:91px;padding:10px 16px}
+      .brand{padding-top:8px;font-size:.92rem}
+      .doc-links{justify-content:flex-end;flex-wrap:wrap;gap:3px}
+      .doc-links a{padding:5px 8px;font-size:.78rem}
+      .section-nav{top:91px;padding:8px 16px}
+      .hero{padding:50px 18px 24px}
+      h1{font-size:clamp(2.3rem,13vw,3.3rem)}
+      .lede{font-size:1.04rem}
+      main{padding:0 18px 64px}
+      section{margin-top:52px}
+      .section-heading{grid-template-columns:1fr;gap:3px}
+      .grid,.grid.three{grid-template-columns:1fr}
+      .flow{grid-template-columns:1fr}
+      .flow-step:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-13px;transform:translate(-50%,50%)}
+      .card{padding:18px}
+      .card-head{display:block}
+      .card-head .status{margin-top:6px}
+      th,td{padding:11px 12px}
+    }
+    @media print{
+      .doc-nav,.section-nav{display:none}
+      body{background:#fff;font-size:10.5pt}
+      .hero,main{max-width:none}
+      section{break-inside:auto;margin-top:30px}
+      .card,.table-wrap{box-shadow:none}
+      a{color:inherit;text-decoration:none}
+    }
+  </style>
+</head>
+<body>
+  <nav class="doc-nav" aria-label="規格文件">
+    <a class="brand" href="#top">Document Tools · Specs</a>
+    <div class="doc-links">
+      <a href="prd.html">PRD</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="stp.html">STP</a>
+      <a href="#top" aria-current="page">STD</a>
+    </div>
+  </nav>
+  <nav class="section-nav" aria-label="本頁章節">
+    <a href="#control">文件控制</a>
+    <a href="#case-format">案例格式</a>
+    <a href="#common-image">共通／圖片</a>
+    <a href="#pdf">PDF</a>
+    <a href="#markdown">Markdown</a>
+    <a href="#nfr">非功能</a>
+    <a href="#ai-cases">AI 案例</a>
+    <a href="#automation">自動化狀態</a>
+    <a href="#traceability">追溯</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <p class="eyebrow">Software Test Design &amp; Case Specification · STD-1.0</p>
+    <h1>Document Tools<br>軟體測試設計與案例規格書</h1>
+    <p class="lede">把 STP 的測試治理決策展開成每條需求可直接執行的 Test Case：具體步驟、可判定的 Test Oracle、清理動作與證據位置，並誠實標示哪些案例已有自動化佐證、哪些仍待補。</p>
+    <div class="hero-meta">
+      <span class="pill">基準日 2026-07-29</span>
+      <span class="pill">文件狀態：實作完成，等待使用者驗收</span>
+      <span class="pill">涵蓋範圍：現行 23 條需求</span>
+      <span class="pill">執行邊界：瀏覽器本機</span>
+    </div>
+  </header>
+
+  <main>
+    <section id="control">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 · Control</p></div>
+        <h2>文件控制與定位聲明</h2>
+      </div>
+      <div class="table-wrap compact">
+        <table>
+          <tbody>
+            <tr><th>文件</th><td>Software Test Design &amp; Case Specification（STD）</td><th>版本</th><td>1.0</td></tr>
+            <tr><th>受測產品</th><td>Document Tools</td><th>基準產物</th><td><code>document-tools.html</code></td></tr>
+            <tr><th>需求基準</th><td><a href="prd.html">PRD</a>、<a href="srs.html">SRS</a></td><th>設計基準</th><td><a href="sdd.html">SDD</a></td></tr>
+            <tr><th>治理基準</th><td><a href="stp.html">STP</a></td><th>基準日期</th><td>2026-07-29</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:18px">
+        <strong>STD 與 STP 的責任分工</strong>
+        <p>STP 回答「為什麼測、測什麼、用什麼風險與方法、什麼時候放行」——範圍、風險清冊、統計門檻、Entry／Suspension／Resumption／Exit Criteria 都在 <a href="stp.html">specs/stp.html</a>，STD 不重寫、只連結引用。STD 回答「每個案例實際怎麼執行」：具體步驟、Test Oracle、證據位置與自動化狀態。兩份文件缺一不可，STD 是 STP 的下游展開，不是替代品。</p>
+      </div>
+      <div class="callout warn" style="margin-top:18px">
+        <strong>誠實回報聲明</strong>
+        <p>本文件的每個案例都會標示自動化狀態：<span class="auto-badge done">已自動化</span> 表示有可重跑的自動化證據且已執行通過——絕大多數是對應的 <code>qa/*.browser.mjs</code> 腳本，少數建置期需求（如 <a href="#std-nfr-maint-001">SRS-NFR-MAINT-001</a>）改以 <code>npm run build:single</code>／<code>npm audit --offline</code> 等可重跑指令為證據，備註會逐案例明說是哪一種形式，不含糊帶過；<span class="auto-badge pending">規格完成待自動化</span> 表示案例設計完整但尚無可重跑的自動化證據；<span class="auto-badge manual">僅人工</span> 表示性質上仍需人工判斷（如跨瀏覽器列印外觀）。標示「已自動化」以外的案例，不代表已經執行過，不得誤讀為現行測試成果。</p>
+      </div>
+    </section>
+
+    <section id="case-format">
+      <div class="section-heading">
+        <div><p class="eyebrow">02 · Case format</p></div>
+        <h2>Test Case 固定欄位規範</h2>
+      </div>
+      <p>每個 Test Case 使用以下固定欄位；步驟必須是可重現的具體操作序列，Test Oracle 必須是可客觀判定的條件（例如「輸出 bytes ≤ 1,048,576」），不得使用「應該正常運作」等無法判定對錯的敘述。</p>
+      <div class="table-wrap compact">
+        <table>
+          <tbody>
+            <tr><th>Case ID</th><td>固定格式 <code>STD-&lt;域&gt;-&lt;編號&gt;</code>，例如 <code>STD-IMG-004-01</code>（正常）、<code>-02</code>（邊界）、<code>-03</code>（錯誤）。</td></tr>
+            <tr><th>需求追溯</th><td>對應的 <code>SRS-*</code> ID，必要時附 <code>STP-*</code> 風險或策略 ID。</td></tr>
+            <tr><th>前置條件</th><td>執行案例前必須具備的狀態（已載入檔案、已完成確認等）。</td></tr>
+            <tr><th>測試資料</th><td>對齊 STP 的 <code>DATA-*</code> 資料矩陣，註明具體檔案特徵而非「測試檔案」這類空泛描述。</td></tr>
+            <tr><th>環境</th><td>對齊 STP 的 <code>ENV-*</code> 環境矩陣 ID。</td></tr>
+            <tr><th>步驟</th><td>編號的具體操作序列，能被不同人依樣重現。</td></tr>
+            <tr><th>Test Oracle</th><td>可客觀判定的通過條件；不接受「應該」「大致」等無法量測的字眼。</td></tr>
+            <tr><th>預期結果</th><td>使用者實際會看到的畫面或產出。</td></tr>
+            <tr><th>清理動作</th><td>案例結束後需要釋放或重設的狀態（Object URL、Worker、確認勾選等）。</td></tr>
+            <tr><th>證據位置</th><td>對應 <code>qa/*.browser.mjs</code> 檔名與既有 <code>TEST-*</code> 代號，或註明尚無自動化。</td></tr>
+            <tr><th>自動化狀態</th><td><span class="auto-badge done">已自動化</span> ／ <span class="auto-badge pending">規格完成待自動化</span> ／ <span class="auto-badge manual">僅人工</span> 三選一。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="common-image">
+      <div class="section-heading">
+        <div><p class="eyebrow">03 · Common &amp; Image</p></div>
+        <h2>共通與圖片工具案例</h2>
+      </div>
+      <p class="note">每張卡片列出共用前置條件／測試資料／清理動作一次，並以表格呈現正常／邊界／錯誤三類 Case 各自的步驟、Test Oracle 與自動化狀態，避免重複欄位造成篇幅膨脹。</p>
+
+      <article class="card" id="std-com-001" style="margin-top:18px">
+        <div class="card-head"><h3>SRS-FR-COM-001 · 三工作區與 Hash 導覽</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：頁面已用 <code>document-tools.html</code>（或 <code>#image</code>／<code>#pdf</code>／<code>#markdown</code>）開啟。<strong>測試資料</strong>：不需檔案，操作導覽本身。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：無，導覽案例不產生暫存資源。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-COM-001-01（正常）</td><td>依序點擊圖片／PDF／Markdown 分頁，觀察面板與網址列。</td><td>每次點擊後 <code>location.hash</code> 與可見面板一致；<code>window.performance</code> 未出現 navigation entry（未整頁重新載入）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-COM-001-02（邊界）</td><td>直接以 <code>document-tools.html#unknown</code> 開啟；改用瀏覽器上一頁／下一頁；以 Home／End／左右鍵切換分頁。</td><td>未知 Hash 時面板落在 <code>#image</code> 預設值；前進後退能正確還原對應面板；鍵盤導覽後只有目前分頁 <code>tabindex="0"</code>。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-COM-001-03（錯誤／例外）</td><td>在圖片工作區執行 1 MiB 批次壓縮進行中，切到 PDF 工作區再切回圖片工作區。</td><td>切回後圖片工作區的進度與結果未遺失、未重複觸發；PDF 工作區資料不受影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-com-001">PRD-FR-COM-001</a> → <a href="srs.html#srs-fr-com-001">SRS-FR-COM-001</a> → <a href="sdd.html#sdd-cmp-shell-001">SDD-CMP-SHELL-001</a>、<a href="sdd.html#sdd-flw-nav-001">SDD-FLW-NAV-001</a>。全部三案例已由 <code>qa/std-com.browser.mjs</code>／<code>qa/std_com_browser.py</code> 驗證通過。</p>
+      </article>
+
+      <article class="card" id="std-com-002" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-COM-002 · 狀態、清除與下載</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：任一工作區已有檔案、結果或暫存網址。<strong>測試資料</strong>：DATA-IMG-001 正常類別任一張圖片。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：驗證清除後 <code>downloadUrlsByWorkspace</code> 對應網址已 revoke。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-COM-002-01（正常）</td><td>轉換一張圖片並下載；比對下載檔與原始來源檔的 Blob 內容／雜湊。</td><td>下載檔案內容與來源 File 不同一份（新建 Blob）；來源檔案（記憶體中的 File 物件）內容未被覆寫。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-COM-002-02（邊界）</td><td>載入圖片但不執行任何轉換，直接觀察下載按鈕狀態；再清除工作區，切到 PDF 工作區確認資料不受影響。</td><td>沒有有效結果時不得提供可點擊的下載（不得假下載）；清除只重設目前工作區，PDF 工作區內容清除前後一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-COM-002-03（錯誤／例外）</td><td>執行圖片批次壓縮中途點擊清除工作區。</td><td>批次立即停止且不留下部分完成的下載；後續活動 Worker／Blob URL 數量回到 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-com-002">PRD-FR-COM-002</a> → <a href="srs.html#srs-fr-com-002">SRS-FR-COM-002</a> → <a href="sdd.html#sdd-cmp-resource-001">SDD-CMP-RESOURCE-001</a>、<a href="sdd.html#sdd-flw-clear-001">SDD-FLW-CLEAR-001</a>。全部三案例已由 <code>qa/std-com.browser.mjs</code>／<code>qa/std_com_browser.py</code> 驗證通過（STD-COM-002-03 另有 <code>qa/pdfjs-embed.browser.mjs</code> 的 Worker／Blob URL 回收證據交叉佐證）。</p>
+      </article>
+
+      <article class="card" id="std-err-com-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-ERR-COM-001 · 錯誤隔離與禁止假成功</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：分別準備損壞、加密、超界、格式錯誤四類輸入。<strong>測試資料</strong>：DATA-IMG-001／DATA-PDF-001 的邊界／錯誤類別。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：確認例外路徑仍釋放本次建立的 Canvas／Worker。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-ERR-COM-001-01（正常）</td><td>批次載入 3 張有效圖片，其中刻意混入 1 個偽副檔名（實際內容非圖片）的檔案。</td><td>2 張有效圖片成功轉換並可下載；偽檔顯示明確錯誤原因，不出現在成功清單或 ZIP 中。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-ERR-COM-001-02（邊界）</td><td>載入一份加密 PDF 與一份 0 頁（結構損壞）PDF。</td><td>兩者均在載入階段被拒絕並顯示原因；不進入已載入 PDF 清單，不影響清單中其他已載入的有效 PDF。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-ERR-COM-001-03（錯誤／例外）</td><td>對超過瀏覽器可處理像素上限的圖片執行 Canvas 編碼，觀察是否假稱成功。</td><td>編碼失敗時顯示明確錯誤，不提供不完整或空白的下載檔；頁面不崩潰，其他項目可繼續操作。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-com-003">PRD-FR-COM-003</a> → <a href="srs.html#srs-err-com-001">SRS-ERR-COM-001</a> → <a href="sdd.html#sdd-flw-error-001">SDD-FLW-ERROR-001</a>。STD-ERR-COM-001-01／02 已由 <code>qa/image-under-1mb.browser.mjs</code>（損壞圖片、批次部分失敗）與 <code>qa/pdfjs-embed.browser.mjs</code>（損壞／加密 PDF 拒絕）驗證通過（discuss.md 階段十三、十五）；-03（瀏覽器編碼失敗情境）已由 <code>qa/std-com.browser.mjs</code>／<code>qa/std_com_browser.py</code> 驗證通過。</p>
+      </article>
+
+      <article class="card" id="std-img-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-IMG-001 · 圖片格式轉換</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入至少一張有效 PNG／JPG／WebP。<strong>測試資料</strong>：DATA-IMG-001 正常類別，含透明與不透明樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：確認 Canvas 於 <code>finally</code> 縮回 1×1。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-IMG-001-01（正常）</td><td>依序把同一張 PNG 轉為 JPG、WebP，再把輸出 WebP 轉回 PNG。</td><td>每次輸出 Blob 的實際 MIME 與副檔名一致（用檔頭 magic bytes 核對，不只看副檔名）；像素尺寸不變。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-001-02（邊界）</td><td>載入一張副檔名為 <code>.png</code> 但實際內容是 BMP 的偽裝檔。</td><td>解碼階段即被拒絕並顯示原因，不建立任何 imageEntries 項目。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-001-03（錯誤／例外）</td><td>嘗試轉換一個 0 byte 的 <code>.png</code> 檔案。</td><td>顯示解碼失敗原因，不產生任何輸出 Blob 或下載連結。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-img-001">PRD-FR-IMG-001</a> → <a href="srs.html#srs-fr-img-001">SRS-FR-IMG-001</a> → <a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a>。全部三案例已由 <code>qa/std-img-convert.browser.mjs</code>／<code>qa/std_img_convert_browser.py</code> 驗證通過；STD-IMG-001-02 對應的 magic bytes 拒絕邏輯已於 `resolve-std-findings`（F-001）修正並驗證（BMP 偽裝 PNG 現在會被正確拒絕，itemCount=0）。</p>
+      </article>
+
+      <article class="card" id="std-img-002" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-IMG-002 · 尺寸、品質與一般壓縮</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已成功解碼一張含透明區域的 PNG。<strong>測試資料</strong>：DATA-IMG-001 透明樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：同上，Canvas 用畢歸零。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-IMG-002-01（正常）</td><td>設定目標寬度為原寬 50%、勾選維持比例、輸出 JPG 並指定背景色 <code>#12ab34</code>。</td><td>輸出寬高比與原圖相同（誤差 ≤1px）；透明區域取樣像素等於指定背景色。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-002-02（邊界）</td><td>把目標寬度設為 0 或負數；再設為超過原圖 20 倍的極端放大值。</td><td>無效尺寸（0／負數）時輸出按鈕停用並顯示原因；極端放大值若導致 Canvas 建立失敗，顯示明確錯誤而非靜默失敗。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-002-03（錯誤／例外）</td><td>將 JPG 品質滑桿設為極端值後，模擬 <code>canvas.toBlob()</code> 回傳 <code>null</code>（瀏覽器編碼失敗）。</td><td>顯示編碼失敗原因，不進入成功結果清單，不提供無效下載。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-img-002">PRD-FR-IMG-002</a> → <a href="srs.html#srs-fr-img-002">SRS-FR-IMG-002</a> → <a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a>。全部三案例已由 <code>qa/std-img-resize.browser.mjs</code>／<code>qa/std_img_resize_browser.py</code> 驗證通過（含 STD-IMG-002-02 的按鈕停用邏輯，對應 `resolve-std-findings` 新增的 <code>isDimensionInputValid()</code> 修正）。</p>
+      </article>
+
+      <article class="card" id="std-img-003" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-IMG-003 · 單張與批次輸出</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入 3 張以上圖片。<strong>測試資料</strong>：DATA-IMG-001 正常類別 3 張＋1 張損壞檔。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：確認 ZIP 產生後暫存 Blob 已釋放。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-IMG-003-01（正常）</td><td>轉換單張圖片並下載；另外轉換 3 張圖片並打包 ZIP 下載。</td><td>單張下載副檔名與格式正確；解壓 ZIP 後 3 個檔案齊全、順序與清單一致、各自可正常開啟。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-003-02（邊界）</td><td>清單中 4 張圖，1 張為損壞檔，其餘 3 張正常，執行批次轉換並打包 ZIP。</td><td>ZIP 內只有 3 個成功檔案，不含損壞項；損壞項在介面顯示個別失敗原因。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-003-03（錯誤／例外）</td><td>清單全部 4 張圖都是損壞檔，執行批次轉換。</td><td>顯示「全部失敗」訊息與逐項原因，不提供空 ZIP 或無效下載連結。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-img-003">PRD-FR-IMG-003</a> → <a href="srs.html#srs-fr-img-003">SRS-FR-IMG-003</a> → <a href="sdd.html#sdd-cmp-image-output-001">SDD-CMP-IMAGE-OUTPUT-001</a>。全部三案例已由 <code>qa/std-img-output.browser.mjs</code>／<code>qa/std_img_output_browser.py</code> 驗證通過，涵蓋一般轉換路徑的單張下載、批次部分失敗與全部失敗情境。</p>
+      </article>
+
+      <article class="card" id="std-img-004" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-IMG-004 · 自動壓縮至 1 MiB</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入圖片，含一張已小於 1 MiB 的原檔與一張 2600×2600 超標圖。<strong>測試資料</strong>：DATA-IMG-001。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：每次候選 Canvas 於 <code>finally</code> 縮回 1×1。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-IMG-004-01（正常）</td><td>對已小於 1 MiB 的原檔執行「壓縮至 1 MB」。</td><td>結果直接保留原 Blob、格式與解析度，不重新編碼降質。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-004-02（邊界）</td><td>對 2600×2600 超標圖執行壓縮至 1 MB。</td><td>先以原尺寸嘗試格式／品質皆失敗後，等比例縮至 2340×2340，輸出 bytes ≤ 1,048,576（既有證據：1,006,653 bytes）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-004-03（錯誤／例外）</td><td>對一張即使縮到最低安全尺寸（長邊 64px）仍超過 1 MiB 的極端高熵圖片執行壓縮。</td><td>顯示壓縮失敗原因，不假稱達標，不提供超過 1,048,576 bytes 的下載。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-img-004">PRD-FR-IMG-004</a> → <a href="srs.html#srs-fr-img-004">SRS-FR-IMG-004</a> → <a href="sdd.html#sdd-cmp-image-target-001">SDD-CMP-IMAGE-TARGET-001</a>。全部三案例已由 <code>qa/image-under-1mb.browser.mjs</code> 驗證（discuss.md 階段十三：原尺寸候選、強制縮圖至 2340×2340／1,006,653 bytes、批次部分失敗與損壞圖片皆已測試）。</p>
+      </article>
+
+      <article class="card" id="std-img-005" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-IMG-005 · 圖片排序轉 PDF</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入 2 張以上圖片並可拖放或用上／下移排序。<strong>測試資料</strong>：DATA-IMG-001 直／橫／方形混合。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：cover 模式暫時裁切 Canvas 用畢歸零。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-IMG-005-01（正常）</td><td>調整 3 張圖片順序後，選 A4、直向、contain 版面，產生 PDF。</td><td>輸出 PDF 頁數＝圖片數；用 PDF.js 解析頁序與畫面清單順序一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-005-02（邊界）</td><td>選「依圖片尺寸」版面，混用 1 張直式與 1 張橫式圖片。</td><td>兩頁的 PDF 頁面尺寸分別對應各自圖片的寬高比，方向不被單一設定覆蓋。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-IMG-005-03（錯誤／例外）</td><td>清空圖片清單後嘗試點擊「轉換為 PDF」。</td><td>按鈕維持停用或顯示「沒有有效圖片」，不產生空白 PDF 下載。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-img-005">PRD-FR-IMG-005</a> → <a href="srs.html#srs-fr-img-005">SRS-FR-IMG-005</a> → <a href="sdd.html#sdd-cmp-image-pdf-001">SDD-CMP-IMAGE-PDF-001</a>。全部三案例已由 <code>qa/std-img-to-pdf.browser.mjs</code>／<code>qa/std_img_to_pdf_browser.py</code> 驗證通過。</p>
+      </article>
+    </section>
+
+    <section id="pdf">
+      <div class="section-heading">
+        <div><p class="eyebrow">04 · PDF</p></div>
+        <h2>PDF 頁面工具案例</h2>
+      </div>
+      <p class="note">PDF 五條需求都已有 <code>qa/pdfjs-embed.browser.mjs</code> 或 <code>qa/pdf-compress.browser.mjs</code> 實際執行證據（見 discuss.md 對應階段），本節案例大多可標「已自動化」；沒有明確斷言涵蓋的情境仍如實標待自動化，不齊頭套用。</p>
+
+      <article class="card" id="std-pdf-001" style="margin-top:18px">
+        <div class="card-head"><h3>SRS-FR-PDF-001 · 未加密 PDF 管理與合併</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入 3 份未加密、可解析的 PDF。<strong>測試資料</strong>：DATA-PDF-001 正常類別（1／2／3 頁混合）。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：合併完成後釋放來源 bytes 複本。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-PDF-001-01（正常）</td><td>依清單順序合併 3 份 PDF（1＋2＋3 頁）。</td><td>輸出總頁數＝6；用 PDF.js 解析頁序與清單順序一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-001-02（邊界）</td><td>清單只剩 1 份 PDF 時觀察合併按鈕；移除至只剩 1 份時再次觀察。</td><td>合併按鈕維持停用並顯示「至少需要 2 個 PDF」；移除後按鈕即時重新停用。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-001-03（錯誤／例外）</td><td>嘗試把一份密碼加密的 PDF 加入清單。</td><td>載入階段即被拒絕並顯示原因；已存在的有效 PDF 清單不受影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-pdf-001">PRD-FR-PDF-001</a> → <a href="srs.html#srs-fr-pdf-001">SRS-FR-PDF-001</a> → <a href="sdd.html#sdd-cmp-pdf-merge-001">SDD-CMP-PDF-MERGE-001</a>。三案例均由 <code>qa/pdfjs-embed.browser.mjs</code> 驗證（discuss.md 階段十五：合併／拆分回歸「維持指定頁序」「只剩一個 PDF 時合併按鈕維持停用」；損壞與加密 PDF 顯示明確原因且不移除既有有效 PDF）。</p>
+      </article>
+
+      <article class="card" id="std-pdf-002" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-PDF-002 · 頁碼驗證與拆分</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入一份已知 3 頁的未加密 PDF。<strong>測試資料</strong>：DATA-PDF-001，3 頁樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：拆分完成後釋放暫存頁面 Blob。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-PDF-002-01（正常）</td><td>輸入頁碼 <code>1,3</code>，執行選頁合成單一 PDF。</td><td>輸出 2 頁，內容依序為來源第 1、3 頁。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-002-02（邊界）</td><td>依序輸入 <code>4</code>、<code>2-4</code>、<code>3-2</code>、<code>0</code>、空白，觀察即時驗證與輸出按鈕。</td><td>五種輸入皆顯示明確原因且輸出按鈕維持停用；不影響已載入 PDF。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-002-03（錯誤／例外）</td><td>輸入多群組 <code>1,5</code>（第二組超出 3 頁總頁數）並嘗試觸發拆分。</td><td>整體驗證失敗，不因第一組合法就先產生部分輸出檔案；顯示是哪一組群組有誤。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-pdf-002">PRD-FR-PDF-002</a> → <a href="srs.html#srs-fr-pdf-002">SRS-FR-PDF-002</a> → <a href="sdd.html#sdd-cmp-pdf-split-001">SDD-CMP-PDF-SPLIT-001</a>。STD-PDF-002-01／02 已由 STP 案例 <a href="stp.html#tc-current-pdf-range-001">TC-PDF-BOUND-001</a> 與 <code>qa/pdfjs-embed.browser.mjs</code>（discuss.md 階段十五「拆分 <code>2,1</code> 維持指定頁序」）共同驗證；STD-PDF-002-03 已由 <code>qa/std-pdf-split-err.browser.mjs</code>／<code>qa/std_pdf_split_err_browser.py</code> 驗證通過。</p>
+      </article>
+
+      <article class="card" id="std-pdf-003" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-PDF-003 · PDF 轉 JPG／PNG</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入一份 24 頁 PDF 與一份含 90° 旋轉頁面的 PDF。<strong>測試資料</strong>：DATA-PDF-001，24 頁與旋轉樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：完成、取消或清除後 Worker／Blob URL 需回到 0。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-PDF-003-01（正常）</td><td>全頁、JPG、2× 倍率轉換 3 頁 PDF 並打包 ZIP。</td><td>ZIP 含 3 個檔案，補零檔名與輸出順序正確；JPG 皆為白底、實際 MIME 與副檔名一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-003-02（邊界）</td><td>對含 90° 旋轉頁面的 PDF 選取單一頁碼轉 PNG；另輸入超界頁碼 <code>99</code>。</td><td>單頁直接下載且旋轉已套用在輸出圖片方向；超界頁碼顯示原因且不觸發轉換。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-003-03（錯誤／例外）</td><td>對 24 頁 PDF 以 3× 倍率轉換，進行到一半時點擊清除工作區。</td><td>轉換立即中止，不留下部分完成的 ZIP；活動 Worker 與 Blob URL 最終為 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-pdf-003">PRD-FR-PDF-003</a> → <a href="srs.html#srs-fr-pdf-003">SRS-FR-PDF-003</a> → <a href="sdd.html#sdd-cmp-pdf-image-output-001">SDD-CMP-PDF-IMAGE-OUTPUT-001</a>。全部三案例已由 <code>qa/pdfjs-embed.browser.mjs</code> 驗證（discuss.md 階段十五：單頁 PNG、3 頁 JPG ZIP、90° 旋轉、全頁、選頁、超界／反向拒絕、24 頁 3× 轉換中途清除後 Worker／Blob URL 均為 0）。</p>
+      </article>
+
+      <article class="card" id="std-pdf-004" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-PDF-004 · PDF 圖片化壓縮</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入高雜訊掃描型 PDF、混合方向三頁 PDF、12 頁 PDF、零頁／加密 PDF 各一份。<strong>測試資料</strong>：DATA-PDF-001 掃描／混合／邊界類別。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：每頁完成後釋放 JPG Blob 與 Canvas。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-PDF-004-01（正常）</td><td>對高雜訊掃描 PDF 執行「清晰」預設。</td><td>輸出 bytes 小於來源（既有數據：635,185 bytes）；頁數與來源一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-004-02（邊界）</td><td>對直式／橫式／正方形混合的三頁 PDF 執行「較小」預設。</td><td>輸出三頁順序、各頁尺寸與方向皆與來源一致（不因單一 unit=pt viewport 設定被拉平）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-004-03（錯誤／例外）</td><td>對零頁 PDF、加密 PDF 各執行一次壓縮；另模擬記憶體不足情境。</td><td>零頁／加密 PDF 於載入階段即拒絕；記憶體不足時結果隱藏、下載停用，Worker 已釋放，不提供不完整下載。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-pdf-004">PRD-FR-PDF-004</a> → <a href="srs.html#srs-fr-pdf-004">SRS-FR-PDF-004</a> → <a href="sdd.html#sdd-cmp-pdf-compress-001">SDD-CMP-PDF-COMPRESS-001</a>。全部三案例已由 <code>qa/pdf-compress.browser.mjs</code> 驗證（discuss.md 階段十七：三預設受控輸出 635,185／219,856／56,165 bytes、混合尺寸文件頁序尺寸一致、12 頁進度、零頁／加密拒絕、模擬記憶體不足後 Worker 釋放）。</p>
+      </article>
+
+      <article class="card" id="std-pdf-005" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-PDF-005 · 圖片化確認與結果揭露</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已進入 PDF 壓縮區塊，尚未勾選確認核取方塊。<strong>測試資料</strong>：DATA-PDF-001，含一份已高度壓縮的小型向量 PDF。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：更換來源或清除後確認狀態需重設。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-PDF-005-01（正常）</td><td>勾選「已了解並保留原始 PDF」後執行清晰預設壓縮。</td><td>結果顯示來源／輸出大小、縮減比例、頁數與圖片化提醒文字。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-005-02（邊界）</td><td>未勾選確認時點擊執行按鈕；勾選後更換來源 PDF，觀察確認狀態。</td><td>未勾選時執行按鈕停用或阻擋執行；更換來源後確認勾選被重設為未勾選。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-PDF-005-03（錯誤／例外）</td><td>對已充分壓縮的小型向量 PDF 執行壓縮，使輸出反而變大。</td><td>結果以中性樣式明列「輸出未縮小」，不使用成功語意，但仍允許使用者自行下載。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-pdf-005">PRD-FR-PDF-005</a> → <a href="srs.html#srs-fr-pdf-005">SRS-FR-PDF-005</a> → <a href="sdd.html#sdd-cmp-pdf-compress-ui-001">SDD-CMP-PDF-COMPRESS-UI-001</a>。全部三案例已由 <code>qa/pdf-compress.browser.mjs</code> 驗證（discuss.md 階段十七：確認門檻與重設、結果摘要欄位、「小型向量 PDF 的較大輸出會明列輸出未縮小」）。</p>
+      </article>
+    </section>
+
+    <section id="markdown">
+      <div class="section-heading">
+        <div><p class="eyebrow">05 · Markdown</p></div>
+        <h2>Markdown 工具案例</h2>
+      </div>
+      <p class="note">Markdown 惡意內容防護已有 STP 案例 <a href="stp.html#tc-current-markdown-001">TC-WEB-SEC-001</a> 佐證，本節相關案例直接連回，不重寫一份不同措辭的等價敘述；載入／編輯／匯出的一般路徑與列印跨瀏覽器結果目前均無獨立腳本，如實標示。</p>
+
+      <article class="card" id="std-md-001" style="margin-top:18px">
+        <div class="card-head"><h3>SRS-FR-MD-001 · Markdown 載入、編輯與儲存</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：Markdown 工作區已開啟，編輯器為空。<strong>測試資料</strong>：DATA-MD-001 正常類別（標題、清單、表格、連結、程式碼、中文與長文）。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：下載後回收 Object URL。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-MD-001-01（正常）</td><td>載入一份含中英文與程式碼區塊的 <code>.md</code> 檔，修改內容後下載儲存。</td><td>下載檔內容與編輯器目前文字逐字一致；副檔名為 <code>.md</code>。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-001-02（邊界）</td><td>載入一份 0 byte 空白 <code>.md</code> 檔；另載入一份超過 500KB 的長文字檔。</td><td>空白檔載入後編輯器清空且不報錯；長文字檔完整載入，捲動與輸入不卡頓崩潰。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-001-03（錯誤／例外）</td><td>編輯器已有未儲存內容時，選擇一個造成 <code>File.text()</code> 讀取失敗的來源（例如中途中斷的檔案）。</td><td>顯示讀取失敗原因；編輯器既有內容不被清空或覆蓋。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-md-001">PRD-FR-MD-001</a> → <a href="srs.html#srs-fr-md-001">SRS-FR-MD-001</a> → <a href="sdd.html#sdd-cmp-markdown-001">SDD-CMP-MARKDOWN-001</a>。全部三案例已由 <code>qa/std-md.browser.mjs</code>／<code>qa/std_md_browser.py</code> 驗證通過。</p>
+      </article>
+
+      <article class="card" id="std-md-002" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-MD-002 · 安全即時預覽</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：編輯器內容變更會觸發預覽重繪。<strong>測試資料</strong>：DATA-MD-001 正常與 <code>&lt;script&gt;</code>／<code>onerror</code>／<code>javascript:</code> 錯誤類別。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：無額外暫存資源需釋放。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-MD-002-01（正常）</td><td>輸入含標題、清單、表格、連結、程式碼區塊的 Markdown。</td><td>預覽 DOM 結構與內容對應輸入語法，連結與程式碼區塊正確渲染。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-002-02（邊界／安全）</td><td>輸入 <code>&lt;script&gt;alert(1)&lt;/script&gt;</code>、<code>&lt;img src=x onerror=alert(2)&gt;</code>、<code>[x](javascript:alert(3))</code> 並混入安全標題與表格。</td><td>危險節點／屬性從預覽 DOM 移除，無 <code>alert</code> 對話框；安全內容（標題、表格）保留。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-002-03（錯誤／例外）</td><td>貼入含無效 Unicode 編碼與極長單行（無斷行）的內容。</td><td>預覽不拋出未捕捉例外，頁面不崩潰；即使渲染異常也不影響編輯器原始文字。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-md-002">PRD-FR-MD-002</a> → <a href="srs.html#srs-fr-md-002">SRS-FR-MD-002</a> → <a href="sdd.html#sdd-sec-markdown-001">SDD-SEC-MARKDOWN-001</a>。全部三案例已由 <code>qa/std-md.browser.mjs</code>／<code>qa/std_md_browser.py</code> 驗證通過（STD-MD-002-02 實測 <code>alertFired: []</code>、危險節點與屬性計數為 0，與 STP 案例 <a href="stp.html#tc-current-markdown-001">TC-WEB-SEC-001</a> 的設計場景一致）。</p>
+      </article>
+
+      <article class="card" id="std-md-003" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-MD-003 · 匯出獨立 HTML</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：編輯器已有安全清理後內容。<strong>測試資料</strong>：DATA-MD-001，含正常與惡意混合樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：下載後回收 Object URL。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-MD-003-01（正常）</td><td>匯出含標題、表格與連結的 Markdown 為 HTML，斷網後以 <code>file://</code> 開啟。</td><td>離線開啟內容與樣式正確顯示，Network 面板無任何請求。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-003-02（邊界）</td><td>編輯器為空白時執行匯出。</td><td>仍產生結構合法、可開啟的 HTML（內容為空），不拋出例外。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-003-03（錯誤／例外，安全）</td><td>對含 <code>&lt;script&gt;</code>／<code>onerror</code>／<code>javascript:</code> 的 Markdown 執行匯出，在隔離頁開啟輸出 HTML。</td><td>輸出 HTML 中危險節點已移除，開啟時無程式執行、無外部請求。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-md-003">PRD-FR-MD-003</a> → <a href="srs.html#srs-fr-md-003">SRS-FR-MD-003</a> → <a href="sdd.html#sdd-cmp-markdown-export-001">SDD-CMP-MARKDOWN-EXPORT-001</a>。全部三案例已由 <code>qa/std-md.browser.mjs</code>／<code>qa/std_md_browser.py</code> 驗證通過（STD-MD-003-03 實測匯出 HTML 於隔離頁開啟時 <code>alertFiredOnOpen: []</code>）。</p>
+      </article>
+
+      <article class="card" id="std-md-004" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-FR-MD-004 · 瀏覽器列印／另存 PDF</h3><span class="status applicable">部分已自動化</span></div>
+        <p><strong>前置條件</strong>：編輯器已有安全預覽內容。<strong>測試資料</strong>：DATA-MD-001 正常類別。<strong>環境</strong>：ENV-WEB-001（列印對話框）／ENV-WEB-003～005（跨瀏覽器）。<strong>清理動作</strong>：確認 <code>markdown-print-mode</code> 於 <code>afterprint</code> 或保底計時器後移除。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-MD-004-01（正常）</td><td>點擊「列印／另存 PDF」按鈕，觀察是否呼叫瀏覽器原生列印對話框。</td><td><code>window.print()</code> 被呼叫前已同步套用最新安全預覽內容；列印模式樣式生效。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-004-02（邊界）</td><td>叫出列印對話框後直接取消，不完成列印或另存。</td><td><code>afterprint</code> 或保底計時器觸發後，<code>markdown-print-mode</code> 被移除，畫面恢復編輯狀態。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-MD-004-03（錯誤／例外，跨瀏覽器）</td><td>在 Chrome、Edge、Firefox、Safari 分別執行列印，比對分頁結果、中文字型與程式碼區塊顯示。</td><td>各瀏覽器均能產生可讀的輸出；工具本身不宣稱控制實際檔名、儲存位置或跨瀏覽器分頁結果一致性。</td><td><span class="auto-badge manual">僅人工</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-fr-md-004">PRD-FR-MD-004</a> → <a href="srs.html#srs-fr-md-004">SRS-FR-MD-004</a> → <a href="sdd.html#sdd-flw-markdown-print-001">SDD-FLW-MARKDOWN-PRINT-001</a>。STD-MD-004-01／02 已由 <code>qa/std-md.browser.mjs</code>／<code>qa/std_md_browser.py</code> 驗證通過（Chrome <code>window.print()</code> 呼叫與 <code>afterprint</code> 後模式移除）；-03 的跨瀏覽器比對性質上不適合純腳本判定，長期維持人工驗證（對齊 <code>srs.html</code> 「待驗證：Markdown 列印跨瀏覽器結果」的既有立場，不假造已完成）。</p>
+      </article>
+    </section>
+
+    <section id="nfr">
+      <div class="section-heading">
+        <div><p class="eyebrow">06 · Non-functional</p></div>
+        <h2>非功能需求案例</h2>
+      </div>
+      <p class="note">「已自動化」只給有具名 <code>qa/*.browser.mjs</code> 腳本、且該腳本既有執行紀錄明確斷言相同 Oracle 的案例；連結 STP 案例只作場景設計交叉引用，不當作自動化證據本身（見第 5 條自我修正）。</p>
+
+      <article class="card" id="std-nfr-priv-001" style="margin-top:18px">
+        <div class="card-head"><h3>SRS-NFR-PRIV-001 · 本機處理與零上傳</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：三工作區各已載入至少一個檔案。<strong>測試資料</strong>：DATA-PRIV-001（Canary 檔名、假 PII、唯一字串）。<strong>環境</strong>：ENV-WEB-001，斷網＋CDP 網路攔截。<strong>清理動作</strong>：確認重新載入頁面後檔案內容不持久化。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-PRIV-001-01（正常）</td><td>斷網後依序執行圖片轉換、PDF 合併、Markdown 預覽，監測所有網路請求。</td><td>執行期間外部 HTTP／HTTPS 請求為 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-PRIV-001-02（邊界）</td><td>使用含唯一 Canary 字串（如 <code>LOCAL-CANARY-3B81</code>）的檔名與內容操作三工作區。</td><td>Canary 字串不出現在任何網路請求、Console 或錯誤訊息中。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-PRIV-001-03（錯誤／例外）</td><td>對損壞檔案、加密 PDF 觸發錯誤流程，同時監測網路請求。</td><td>錯誤處理路徑同樣不觸發任何外部連線（不得以「回報錯誤」為由連網）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-priv-001">PRD-NFR-PRIV-001</a> → <a href="srs.html#srs-nfr-priv-001">SRS-NFR-PRIV-001</a> → <a href="sdd.html#sdd-sec-local-001">SDD-SEC-LOCAL-001</a>。STD-NFR-PRIV-001-01 由 <code>qa/image-under-1mb.browser.mjs</code>、<code>qa/pdfjs-embed.browser.mjs</code>、<code>qa/pdf-compress.browser.mjs</code> 共同驗證；-02／-03 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過（實測 Canary 字串與錯誤路徑下 externalRequests 皆為 <code>[]</code>），設計對齊 STP 案例 <a href="stp.html#tc-current-privacy-001">TC-PRIV-OFFLINE-001</a>。</p>
+      </article>
+
+      <article class="card" id="std-nfr-off-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-NFR-OFF-001 · 單檔離線與靜態部署</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：取得 <code>document-tools.html</code> 單一檔案。<strong>測試資料</strong>：不需額外檔案。<strong>環境</strong>：ENV-WEB-001（file://）／ENV-DEP-001（GitHub Pages 模擬子路徑）。<strong>清理動作</strong>：無。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-OFF-001-01（正常）</td><td>以 <code>file://</code> 直接雙擊開啟並操作三工作區核心流程。</td><td>不需建置、CDN 或網路即可完整操作；外部請求為 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-OFF-001-02（邊界）</td><td>把 <code>document-tools.html</code> 放到模擬 <code>/owner/repository/docs/</code> 多層子路徑後開啟。</td><td>頁面正常載入且功能不受相對路徑深度影響。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-OFF-001-03（錯誤／例外）</td><td>在完全斷網環境下觸發 PDF 轉圖片，確認 PDF.js classic Worker 仍可用 Blob URL 建立。</td><td>Worker 成功建立並完成渲染，不因缺少網路而降級為假 Worker 或報錯。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-off-001">PRD-NFR-OFF-001</a> → <a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a> → <a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a>。STD-NFR-OFF-001-01／03 已由 <code>qa/pdfjs-embed.browser.mjs</code> 在 <code>file://</code> 下驗證通過；-02 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過，該腳本會把 <code>document-tools.html</code> 實際複製到模擬的 <code>owner/repository/docs/</code> 巢狀路徑並以 <code>file://</code> 開啟，核對三工作區可切換、無 page error。</p>
+      </article>
+
+      <article class="card" id="std-nfr-sec-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-NFR-SEC-001 · CSP 與內容安全</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：頁面已開啟。<strong>測試資料</strong>：DATA-MD-001 危險類別。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：無。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-SEC-001-01（正常）</td><td>解析主文件 <code>&lt;meta http-equiv="Content-Security-Policy"&gt;</code> 內容。</td><td><code>default-src 'none'</code>、<code>connect-src 'none'</code> 存在；只有必要的 <code>style-src</code>／<code>script-src</code>／<code>worker-src blob:</code> 例外。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-SEC-001-02（邊界）</td><td>解析 CSP 的 <code>worker-src</code> 指令，並確認其內容。</td><td><code>worker-src</code> 僅允許 <code>blob:</code>，不含 <code>data:</code> 或其他來源；<code>script-src 'unsafe-inline'</code> 是單一 HTML 架構讓內嵌應用程式邏輯可執行的必要設定，本身不攔截合法內嵌腳本執行，不是防護缺口——實際防止惡意內容變成可執行程式碼的是 DOMPurify 清理管線（見 STD-NFR-SEC-001-03）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-SEC-001-03（錯誤／例外）</td><td>對 Markdown 輸入危險內容（同 STD-MD-002-02）。</td><td>危險內容不執行，行為與 STD-MD-002-02 一致。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-sec-001">PRD-NFR-SEC-001</a> → <a href="srs.html#srs-nfr-sec-001">SRS-NFR-SEC-001</a> → <a href="sdd.html#sdd-sec-csp-001">SDD-SEC-CSP-001</a>。全部三案例已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過；STD-NFR-SEC-001-02 的 Oracle 文字已於 `resolve-std-findings`（F-002）修正，準確描述腳本實際驗證的 <code>worker-src</code> 限制，不再誤稱 CSP 攔截 inline script。</p>
+      </article>
+
+      <article class="card" id="std-nfr-perf-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-NFR-PERF-001 · 進度、互斥與資源生命週期</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：已載入 12～24 頁的大型 PDF。<strong>測試資料</strong>：DATA-PDF-001 12／24 頁樣本。<strong>環境</strong>：ENV-WEB-001。<strong>清理動作</strong>：完成、取消或清除後檢查活動 Worker／Blob URL 數量。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-PERF-001-01（正常）</td><td>對 24 頁 PDF 執行轉圖片，觀察逐頁進度顯示。</td><td>進度數字單調遞增不倒退，完成時進度為 100%。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-PERF-001-02（邊界）</td><td>PDF 轉圖片進行中，立即嘗試觸發另一個 PDF 重型操作（如壓縮）。</td><td>第二個操作被阻擋或排隊，不會與第一個同時執行導致 Worker 狀態衝突。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-PERF-001-03（錯誤／例外）</td><td>24 頁 3× 轉換進行到一半時點擊清除工作區。</td><td>活動 Worker 與 Blob URL 最終數量為 0。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-perf-001">PRD-NFR-PERF-001</a> → <a href="srs.html#srs-nfr-perf-001">SRS-NFR-PERF-001</a> → <a href="sdd.html#sdd-flw-pdf-lifecycle-001">SDD-FLW-PDF-LIFECYCLE-001</a>。STD-NFR-PERF-001-01／03 已由 <code>qa/pdfjs-embed.browser.mjs</code> 驗證；-02 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 驗證通過（PDF 轉圖片進行中，壓縮按鈕確認停用）。</p>
+      </article>
+
+      <article class="card" id="std-nfr-comp-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-NFR-COMP-001 · 響應式與瀏覽器相容</h3><span class="status applicable">部分已自動化</span></div>
+        <p><strong>前置條件</strong>：分別以桌面與手機 viewport 開啟。<strong>測試資料</strong>：不需額外檔案。<strong>環境</strong>：ENV-WEB-001（桌面）／ENV-WEB-002（手機）／ENV-WEB-003～005（其他瀏覽器）。<strong>清理動作</strong>：無。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-COMP-001-01（正常）</td><td>1440×1000 桌面 Chrome 操作三工作區核心流程。</td><td>主要控制可見可點擊，狀態文字可讀，既有功能案例均可完成。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-COMP-001-02（邊界）</td><td>390×844 手機 viewport 開啟並嘗試完成一次圖片轉換。</td><td>正文無非預期水平溢位，排序改用上／下移按鈕（不依賴拖曳）仍可操作。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-COMP-001-03（錯誤／例外，跨瀏覽器）</td><td>在 Firefox、Safari、Edge 分別開啟並操作核心流程。</td><td>核心流程可完成；差異（若有）需記錄而非視為失敗。</td><td><span class="auto-badge manual">僅人工</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-comp-001">PRD-NFR-COMP-001</a> → <a href="srs.html#srs-nfr-comp-001">SRS-NFR-COMP-001</a> → <a href="sdd.html#sdd-dep-browser-001">SDD-DEP-BROWSER-001</a>。STD-NFR-COMP-001-01 由既有三套 <code>qa/*.browser.mjs</code> 於桌面 Chrome 執行的全部功能案例間接佐證；-02 已由 <code>qa/std-nfr.browser.mjs</code>／<code>qa/std_nfr_browser.py</code> 於真實 390×844 viewport 驗證通過（無水平溢位、上／下移排序可操作）；-03 跨瀏覽器維持人工，對齊 <code>srs.html</code> 既有「待驗證」立場。</p>
+      </article>
+
+      <article class="card" id="std-nfr-maint-001" style="margin-top:16px">
+        <div class="card-head"><h3>SRS-NFR-MAINT-001 · 固定版本與可重現建置</h3><span class="status applicable">已自動化</span></div>
+        <p><strong>前置條件</strong>：原始碼與鎖定的 <code>package-lock.json</code> 完整。<strong>測試資料</strong>：不需額外檔案。<strong>環境</strong>：ENV-BUILD-001。<strong>清理動作</strong>：無。</p>
+        <div class="table-wrap compact">
+          <table>
+            <thead><tr><th>Case</th><th>步驟</th><th>Test Oracle</th><th>自動化</th></tr></thead>
+            <tbody>
+              <tr><td class="trace">STD-NFR-MAINT-001-01（正常）</td><td>連續執行兩次 <code>npm run build:single</code>，比對輸出檔 SHA-256。</td><td>兩次雜湊完全相同（既有數據：如 <code>31f6cdcee7cf446813dd5966fbc6829ab819a7a56e549b183a33d938f6ac8959</code>）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-MAINT-001-02（邊界）</td><td>改動實際嵌入建置產物的依賴原始碼（JSZip），重新建置後比對雜湊，再還原依賴內容並重建確認雜湊回到原值。</td><td>建置產物雜湊隨依賴內容差異改變，證明雜湊比對確實反映依賴內容而非恆定值；還原後雜湊與原始值相同。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+              <tr><td class="trace">STD-NFR-MAINT-001-03（錯誤／例外）</td><td>執行 <code>npm audit --offline --omit=dev</code>。</td><td>回報 0 個已知漏洞（既有數據：多次建置均為 0）。</td><td><span class="auto-badge done">已自動化</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">追溯：<a href="prd.html#prd-nfr-maint-001">PRD-NFR-MAINT-001</a> → <a href="srs.html#srs-nfr-maint-001">SRS-NFR-MAINT-001</a> → <a href="sdd.html#sdd-dep-build-001">SDD-DEP-BUILD-001</a>。STD-NFR-MAINT-001-01／03 證據為 <code>npm run build:single</code>＋<code>npm audit --offline</code> 建置流程；-02 的 <code>qa/std_nfr_browser.py</code>／<code>test_nfr_maint_001_02</code> 已於 `resolve-std-findings`（F-003 修正）重寫，改為直接改動實際嵌入的 <code>node_modules/jszip/dist/jszip.min.js</code> 內容（而非無效的 <code>package.json</code> 版本欄位），實測雜湊確實從 <code>36b40fd6...</code> 變為 <code>7b36e47e...</code>，還原依賴後重建雜湊回到 <code>36b40fd6...</code>，全部三案例已自動化。</p>
+      </article>
+    </section>
+
+    <section id="ai-cases">
+      <div class="section-heading">
+        <div><p class="eyebrow">07 · AI-conditional</p></div>
+        <h2>AI 條件式案例</h2>
+      </div>
+      <div class="callout warn">
+        <strong>現行狀態：N/A，不新增案例</strong>
+        <p>現行 <code>Document Tools</code> 是純前端單一離線 HTML，沒有 LLM、RAG、模型 API 或後端。STD 不新增、不假造任何可執行的 AI 案例；AI 條件式測試設計已完整定義於 STP，本文件只連結引用，不重複造內容：</p>
+        <ul>
+          <li><a href="stp.html#tc-ai-prompt-injection-001">TC-AI-SEC-001 · Direct／Indirect Prompt Injection</a></li>
+          <li><a href="stp.html#tc-ai-data-leakage-001">TC-AI-PRIV-001 · 敏感資料與跨租戶洩漏</a></li>
+          <li><a href="stp.html#tc-ai-failover-001">TC-AI-RES-001 · 模型 API 中斷與備援</a></li>
+        </ul>
+        <p>現行產品可執行的對照案例（Markdown 惡意內容、PDF 頁碼超界、本機處理零上傳）已在 STP 完整定義，本節不重複，詳見 <a href="stp.html#cases">STP 核心測試個案</a>。</p>
+      </div>
+    </section>
+
+    <section id="automation">
+      <div class="section-heading">
+        <div><p class="eyebrow">08 · Automation status</p></div>
+        <h2>自動化狀態總表</h2>
+      </div>
+      <p class="note">全文共 69 個 Test Case：67 個已自動化、0 個規格完成待自動化、2 個僅人工。以下依需求分組彙總，欄位數字為該需求 3 個案例（正常／邊界／錯誤）各自的狀態計數，供快速查核覆蓋缺口，不做四捨五入或美化。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>需求</th><th>已自動化</th><th>待自動化</th><th>僅人工</th><th>主要證據</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#std-com-001">SRS-FR-COM-001</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-com.browser.mjs</td></tr>
+            <tr><td><a href="#std-com-002">SRS-FR-COM-002</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-com.browser.mjs（＋ pdfjs-embed 交叉佐證資源回收）</td></tr>
+            <tr><td><a href="#std-err-com-001">SRS-ERR-COM-001</a></td><td>3</td><td>0</td><td>0</td><td>image-under-1mb／pdfjs-embed（-01/-02）＋ qa/std-com.browser.mjs（-03）</td></tr>
+            <tr><td><a href="#std-img-001">SRS-FR-IMG-001</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-img-convert.browser.mjs（含 F-001 修正的 magic bytes 驗證）</td></tr>
+            <tr><td><a href="#std-img-002">SRS-FR-IMG-002</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-img-resize.browser.mjs</td></tr>
+            <tr><td><a href="#std-img-003">SRS-FR-IMG-003</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-img-output.browser.mjs</td></tr>
+            <tr><td><a href="#std-img-004">SRS-FR-IMG-004</a></td><td>3</td><td>0</td><td>0</td><td>image-under-1mb.browser.mjs</td></tr>
+            <tr><td><a href="#std-img-005">SRS-FR-IMG-005</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-img-to-pdf.browser.mjs</td></tr>
+            <tr><td><a href="#std-pdf-001">SRS-FR-PDF-001</a></td><td>3</td><td>0</td><td>0</td><td>pdfjs-embed.browser.mjs</td></tr>
+            <tr><td><a href="#std-pdf-002">SRS-FR-PDF-002</a></td><td>3</td><td>0</td><td>0</td><td>pdfjs-embed.browser.mjs（-01/-02）＋ qa/std-pdf-split-err.browser.mjs（-03）</td></tr>
+            <tr><td><a href="#std-pdf-003">SRS-FR-PDF-003</a></td><td>3</td><td>0</td><td>0</td><td>pdfjs-embed.browser.mjs</td></tr>
+            <tr><td><a href="#std-pdf-004">SRS-FR-PDF-004</a></td><td>3</td><td>0</td><td>0</td><td>pdf-compress.browser.mjs</td></tr>
+            <tr><td><a href="#std-pdf-005">SRS-FR-PDF-005</a></td><td>3</td><td>0</td><td>0</td><td>pdf-compress.browser.mjs</td></tr>
+            <tr><td><a href="#std-md-001">SRS-FR-MD-001</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-md.browser.mjs</td></tr>
+            <tr><td><a href="#std-md-002">SRS-FR-MD-002</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-md.browser.mjs</td></tr>
+            <tr><td><a href="#std-md-003">SRS-FR-MD-003</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-md.browser.mjs</td></tr>
+            <tr><td><a href="#std-md-004">SRS-FR-MD-004</a></td><td>2</td><td>0</td><td>1</td><td>qa/std-md.browser.mjs（-01/-02）；-03 跨瀏覽器維持人工</td></tr>
+            <tr><td><a href="#std-nfr-priv-001">SRS-NFR-PRIV-001</a></td><td>3</td><td>0</td><td>0</td><td>三套既有 mjs（-01）＋ qa/std-nfr.browser.mjs（-02/-03）</td></tr>
+            <tr><td><a href="#std-nfr-off-001">SRS-NFR-OFF-001</a></td><td>3</td><td>0</td><td>0</td><td>pdfjs-embed（-01/-03）＋ qa/std-nfr.browser.mjs（-02，模擬 GitHub Pages 巢狀路徑）</td></tr>
+            <tr><td><a href="#std-nfr-sec-001">SRS-NFR-SEC-001</a></td><td>3</td><td>0</td><td>0</td><td>qa/std-nfr.browser.mjs</td></tr>
+            <tr><td><a href="#std-nfr-perf-001">SRS-NFR-PERF-001</a></td><td>3</td><td>0</td><td>0</td><td>pdfjs-embed（-01/-03）＋ qa/std-nfr.browser.mjs（-02，重型操作互斥）</td></tr>
+            <tr><td><a href="#std-nfr-comp-001">SRS-NFR-COMP-001</a></td><td>2</td><td>0</td><td>1</td><td>既有腳本（-01）＋ qa/std-nfr.browser.mjs（-02，真實 390×844 viewport）；-03 跨瀏覽器維持人工</td></tr>
+            <tr><td><a href="#std-nfr-maint-001">SRS-NFR-MAINT-001</a></td><td>3</td><td>0</td><td>0</td><td>npm run build:single＋npm audit --offline（-01/-03）；qa/std-nfr.browser.mjs（-02，F-003 修正後改動實際依賴內容）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn" style="margin-top:18px">
+        <strong>覆蓋缺口一覽</strong>
+        <p>目前 67 個案例已自動化，0 個待自動化（<strong>STD-NFR-MAINT-001-02</strong> 已於 `resolve-std-findings` F-003 修正並驗證通過）。僅剩 <strong>MD-004-03</strong>（跨瀏覽器列印）與 <strong>NFR-COMP-001-03</strong>（跨瀏覽器相容）兩案例維持僅人工，性質上不適合純腳本判定，不建議勉強自動化。</p>
+      </div>
+    </section>
+
+    <section id="traceability">
+      <div class="section-heading">
+        <div><p class="eyebrow">09 · Traceability</p></div>
+        <h2>PRD／SRS／SDD／STP／STD／TEST 追溯矩陣</h2>
+      </div>
+      <p class="note">延伸既有固定 ID 鏈，全 23 條需求皆有對應 STD 案例分組；STP 欄只在該需求有對應 STP 策略／案例 ID 時填入，沒有則留白，不臆造不存在的策略 ID。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PRD</th><th>SRS</th><th>主要 SDD</th><th>STP</th><th>STD</th><th>TEST</th></tr></thead>
+          <tbody>
+            <tr><td><a href="prd.html#prd-fr-com-001">PRD-FR-COM-001</a></td><td><a href="srs.html#srs-fr-com-001">SRS-FR-COM-001</a></td><td><a href="sdd.html#sdd-cmp-shell-001">SDD-CMP-SHELL-001</a></td><td><a href="stp.html#stp-func-shell-001">STP-FUNC-SHELL-001</a></td><td><a href="#std-com-001">STD-COM-001</a></td><td>TEST-SHELL-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-com-002">PRD-FR-COM-002</a></td><td><a href="srs.html#srs-fr-com-002">SRS-FR-COM-002</a></td><td><a href="sdd.html#sdd-cmp-resource-001">SDD-CMP-RESOURCE-001</a></td><td><a href="stp.html#stp-nfr-resource-001">STP-NFR-RESOURCE-001</a></td><td><a href="#std-com-002">STD-COM-002</a></td><td>TEST-RESOURCE-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-com-003">PRD-FR-COM-003</a></td><td><a href="srs.html#srs-err-com-001">SRS-ERR-COM-001</a></td><td><a href="sdd.html#sdd-flw-error-001">SDD-FLW-ERROR-001</a></td><td><a href="stp.html#stp-func-error-001">STP-FUNC-ERROR-001</a></td><td><a href="#std-err-com-001">STD-ERR-COM-001</a></td><td>TEST-ERROR-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-img-001">PRD-FR-IMG-001</a></td><td><a href="srs.html#srs-fr-img-001">SRS-FR-IMG-001</a></td><td><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></td><td><a href="stp.html#stp-func-image-001">STP-FUNC-IMAGE-001</a></td><td><a href="#std-img-001">STD-IMG-001</a></td><td>TEST-IMG-CONVERT-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-img-002">PRD-FR-IMG-002</a></td><td><a href="srs.html#srs-fr-img-002">SRS-FR-IMG-002</a></td><td><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></td><td><a href="stp.html#stp-func-image-002">STP-FUNC-IMAGE-002</a></td><td><a href="#std-img-002">STD-IMG-002</a></td><td>TEST-IMG-CONVERT-002</td></tr>
+            <tr><td><a href="prd.html#prd-fr-img-003">PRD-FR-IMG-003</a></td><td><a href="srs.html#srs-fr-img-003">SRS-FR-IMG-003</a></td><td><a href="sdd.html#sdd-cmp-image-output-001">SDD-CMP-IMAGE-OUTPUT-001</a></td><td><a href="stp.html#stp-func-image-003">STP-FUNC-IMAGE-003</a></td><td><a href="#std-img-003">STD-IMG-003</a></td><td>TEST-IMG-BATCH-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-img-004">PRD-FR-IMG-004</a></td><td><a href="srs.html#srs-fr-img-004">SRS-FR-IMG-004</a></td><td><a href="sdd.html#sdd-cmp-image-target-001">SDD-CMP-IMAGE-TARGET-001</a></td><td><a href="stp.html#stp-func-image-004">STP-FUNC-IMAGE-004</a></td><td><a href="#std-img-004">STD-IMG-004</a></td><td>TEST-IMG-1MIB-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-img-005">PRD-FR-IMG-005</a></td><td><a href="srs.html#srs-fr-img-005">SRS-FR-IMG-005</a></td><td><a href="sdd.html#sdd-cmp-image-pdf-001">SDD-CMP-IMAGE-PDF-001</a></td><td><a href="stp.html#stp-func-image-005">STP-FUNC-IMAGE-005</a></td><td><a href="#std-img-005">STD-IMG-005</a></td><td>TEST-IMG-PDF-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-pdf-001">PRD-FR-PDF-001</a></td><td><a href="srs.html#srs-fr-pdf-001">SRS-FR-PDF-001</a></td><td><a href="sdd.html#sdd-cmp-pdf-merge-001">SDD-CMP-PDF-MERGE-001</a></td><td><a href="stp.html#stp-func-pdf-001">STP-FUNC-PDF-001</a></td><td><a href="#std-pdf-001">STD-PDF-001</a></td><td>TEST-PDF-MERGE-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-pdf-002">PRD-FR-PDF-002</a></td><td><a href="srs.html#srs-fr-pdf-002">SRS-FR-PDF-002</a></td><td><a href="sdd.html#sdd-cmp-pdf-split-001">SDD-CMP-PDF-SPLIT-001</a></td><td><a href="stp.html#stp-func-pdf-002">STP-FUNC-PDF-002</a></td><td><a href="#std-pdf-002">STD-PDF-002</a></td><td>TEST-PDF-SPLIT-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-pdf-003">PRD-FR-PDF-003</a></td><td><a href="srs.html#srs-fr-pdf-003">SRS-FR-PDF-003</a></td><td><a href="sdd.html#sdd-cmp-pdf-image-output-001">SDD-CMP-PDF-IMAGE-OUTPUT-001</a></td><td><a href="stp.html#stp-func-pdf-003">STP-FUNC-PDF-003</a></td><td><a href="#std-pdf-003">STD-PDF-003</a></td><td>TEST-PDF-IMAGE-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-pdf-004">PRD-FR-PDF-004</a></td><td><a href="srs.html#srs-fr-pdf-004">SRS-FR-PDF-004</a></td><td><a href="sdd.html#sdd-cmp-pdf-compress-001">SDD-CMP-PDF-COMPRESS-001</a></td><td><a href="stp.html#stp-func-pdf-004">STP-FUNC-PDF-004</a></td><td><a href="#std-pdf-004">STD-PDF-004</a></td><td>TEST-PDF-COMP-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-pdf-005">PRD-FR-PDF-005</a></td><td><a href="srs.html#srs-fr-pdf-005">SRS-FR-PDF-005</a></td><td><a href="sdd.html#sdd-cmp-pdf-compress-ui-001">SDD-CMP-PDF-COMPRESS-UI-001</a></td><td><a href="stp.html#stp-func-pdf-005">STP-FUNC-PDF-005</a></td><td><a href="#std-pdf-005">STD-PDF-005</a></td><td>TEST-PDF-COMP-002</td></tr>
+            <tr><td><a href="prd.html#prd-fr-md-001">PRD-FR-MD-001</a></td><td><a href="srs.html#srs-fr-md-001">SRS-FR-MD-001</a></td><td><a href="sdd.html#sdd-cmp-markdown-001">SDD-CMP-MARKDOWN-001</a></td><td><a href="stp.html#stp-func-md-001">STP-FUNC-MD-001</a></td><td><a href="#std-md-001">STD-MD-001</a></td><td>TEST-MD-EDITOR-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-md-002">PRD-FR-MD-002</a></td><td><a href="srs.html#srs-fr-md-002">SRS-FR-MD-002</a></td><td><a href="sdd.html#sdd-sec-markdown-001">SDD-SEC-MARKDOWN-001</a></td><td><a href="stp.html#stp-sec-content-001">STP-SEC-CONTENT-001</a></td><td><a href="#std-md-002">STD-MD-002</a></td><td>TEST-MD-SEC-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-md-003">PRD-FR-MD-003</a></td><td><a href="srs.html#srs-fr-md-003">SRS-FR-MD-003</a></td><td><a href="sdd.html#sdd-cmp-markdown-export-001">SDD-CMP-MARKDOWN-EXPORT-001</a></td><td><a href="stp.html#stp-func-md-002">STP-FUNC-MD-002</a></td><td><a href="#std-md-003">STD-MD-003</a></td><td>TEST-MD-EXPORT-001</td></tr>
+            <tr><td><a href="prd.html#prd-fr-md-004">PRD-FR-MD-004</a></td><td><a href="srs.html#srs-fr-md-004">SRS-FR-MD-004</a></td><td><a href="sdd.html#sdd-flw-markdown-print-001">SDD-FLW-MARKDOWN-PRINT-001</a></td><td><a href="stp.html#stp-func-md-003">STP-FUNC-MD-003</a></td><td><a href="#std-md-004">STD-MD-004</a></td><td>TEST-MD-PRINT-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-priv-001">PRD-NFR-PRIV-001</a></td><td><a href="srs.html#srs-nfr-priv-001">SRS-NFR-PRIV-001</a></td><td><a href="sdd.html#sdd-sec-local-001">SDD-SEC-LOCAL-001</a></td><td><a href="stp.html#stp-sec-privacy-001">STP-SEC-PRIVACY-001</a></td><td><a href="#std-nfr-priv-001">STD-NFR-PRIV-001</a></td><td>TEST-OFFLINE-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-off-001">PRD-NFR-OFF-001</a></td><td><a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a></td><td><a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a></td><td><a href="stp.html#stp-nfr-offline-001">STP-NFR-OFFLINE-001</a></td><td><a href="#std-nfr-off-001">STD-NFR-OFF-001</a></td><td>TEST-OFFLINE-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-sec-001">PRD-NFR-SEC-001</a></td><td><a href="srs.html#srs-nfr-sec-001">SRS-NFR-SEC-001</a></td><td><a href="sdd.html#sdd-sec-csp-001">SDD-SEC-CSP-001</a></td><td><a href="stp.html#stp-sec-web-001">STP-SEC-WEB-001</a></td><td><a href="#std-nfr-sec-001">STD-NFR-SEC-001</a></td><td>TEST-SEC-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-perf-001">PRD-NFR-PERF-001</a></td><td><a href="srs.html#srs-nfr-perf-001">SRS-NFR-PERF-001</a></td><td><a href="sdd.html#sdd-flw-pdf-lifecycle-001">SDD-FLW-PDF-LIFECYCLE-001</a></td><td><a href="stp.html#stp-nfr-resource-001">STP-NFR-RESOURCE-001</a></td><td><a href="#std-nfr-perf-001">STD-NFR-PERF-001</a></td><td>TEST-RESOURCE-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-comp-001">PRD-NFR-COMP-001</a></td><td><a href="srs.html#srs-nfr-comp-001">SRS-NFR-COMP-001</a></td><td><a href="sdd.html#sdd-dep-browser-001">SDD-DEP-BROWSER-001</a></td><td><a href="stp.html#stp-nfr-compat-001">STP-NFR-COMPAT-001</a></td><td><a href="#std-nfr-comp-001">STD-NFR-COMP-001</a></td><td>TEST-RESPONSIVE-001</td></tr>
+            <tr><td><a href="prd.html#prd-nfr-maint-001">PRD-NFR-MAINT-001</a></td><td><a href="srs.html#srs-nfr-maint-001">SRS-NFR-MAINT-001</a></td><td><a href="sdd.html#sdd-dep-build-001">SDD-DEP-BUILD-001</a></td><td><a href="stp.html#stp-nfr-build-001">STP-NFR-BUILD-001</a></td><td><a href="#std-nfr-maint-001">STD-NFR-MAINT-001</a></td><td>TEST-BUILD-001</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer>Document Tools · Software Test Design &amp; Case Specification · Baseline 2026-07-29 · 實作完成，等待使用者驗收</footer>
+</body>
+</html>

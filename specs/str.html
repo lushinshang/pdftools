@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Document Tools｜軟體測試報告 STR</title>
+  <style>
+    :root{
+      --ink:#20212a;--muted:#666977;--paper:#f5f3ee;--surface:#fffefa;
+      --line:#dedbd2;--primary:#4338ca;--primary-soft:#eeedff;--accent:#0f766e;
+      --warn:#9a5b13;--warn-soft:#fff6df;--danger:#b42318;--danger-soft:#fff0ee;
+      --ok:#236b48;--ok-soft:#eaf7ef;--na:#6b7280;--na-soft:#f1f2f4;
+      --shadow:0 16px 44px rgba(35,32,50,.08);--radius:18px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:128px}
+    body{
+      margin:0;color:var(--ink);background:
+      radial-gradient(circle at 12% -8%,rgba(67,56,202,.11),transparent 28rem),
+      linear-gradient(180deg,#faf9f5 0,var(--paper) 32rem);
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+      font-size:16px;line-height:1.68;letter-spacing:0;
+    }
+    a{color:var(--primary);text-underline-offset:3px}
+    a:hover{color:#312e81}
+    code{padding:.12em .38em;border:1px solid #ddd9f7;border-radius:6px;background:#f6f4ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+    pre{overflow-x:auto;padding:14px 16px;border:1px solid #ddd9f7;border-radius:10px;background:#f6f4ff;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;line-height:1.55;white-space:pre-wrap;word-break:break-all}
+    .doc-nav{
+      position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;
+      gap:18px;min-height:62px;padding:10px max(24px,calc((100vw - 1120px)/2));
+      border-bottom:1px solid rgba(222,219,210,.9);background:rgba(250,249,245,.94);backdrop-filter:blur(14px);
+    }
+    .brand{font-weight:800;color:var(--ink);text-decoration:none;white-space:nowrap}
+    .doc-links{display:flex;gap:7px;align-items:center}
+    .doc-links a{padding:7px 12px;border-radius:999px;color:var(--muted);font-size:.9rem;font-weight:700;text-decoration:none}
+    .doc-links a:hover{background:#ece9e1;color:var(--ink)}
+    .doc-links a[aria-current="page"]{background:var(--primary);color:#fff}
+    .section-nav{
+      position:sticky;top:62px;z-index:25;display:flex;gap:5px;overflow-x:auto;
+      padding:8px max(24px,calc((100vw - 1120px)/2));border-bottom:1px solid var(--line);
+      background:rgba(255,254,250,.96);scrollbar-width:thin;
+    }
+    .section-nav a{flex:0 0 auto;padding:6px 10px;border-radius:8px;color:var(--muted);font-size:.82rem;font-weight:700;text-decoration:none}
+    .section-nav a:hover{background:var(--primary-soft);color:var(--primary)}
+    .hero{max-width:1120px;margin:0 auto;padding:72px 24px 38px}
+    .eyebrow{margin:0 0 10px;color:var(--primary);font-size:.78rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}
+    h1,h2,h3{line-height:1.22;text-wrap:balance}
+    h1{max-width:850px;margin:0;font-size:clamp(2.45rem,7vw,4.3rem);letter-spacing:-.045em}
+    .lede{max-width:760px;margin:22px 0 0;color:#4f5260;font-size:1.16rem}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+    .pill,.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;font-size:.78rem;font-weight:800;line-height:1.2}
+    .pill{padding:7px 11px;border:1px solid var(--line);background:rgba(255,255,255,.74);color:#515360}
+    .status{padding:5px 9px}
+    .status.pass{background:var(--ok-soft);color:var(--ok)}
+    .status.fail{background:var(--danger-soft);color:var(--danger)}
+    .status.manual{background:var(--na-soft);color:var(--na)}
+    .status.integration{background:var(--warn-soft);color:var(--warn)}
+    main{max-width:1120px;margin:0 auto;padding:0 24px 90px}
+    section{margin-top:68px}
+    .section-heading{display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:end;margin-bottom:24px}
+    .section-heading .eyebrow{margin:0 0 5px}
+    h2{margin:0;font-size:clamp(1.7rem,4vw,2.55rem);letter-spacing:-.025em}
+    h3{margin:0 0 8px;font-size:1.12rem}
+    p{margin:0 0 1em}
+    ul{margin:0 0 1em}
+    .callout{padding:20px 22px;border:1px solid #d9d5ff;border-left:5px solid var(--primary);border-radius:14px;background:var(--primary-soft)}
+    .callout.warn{border-color:#efd6a9;border-left-color:var(--warn);background:var(--warn-soft)}
+    .callout.ok{border-color:#b5e0c9;border-left-color:var(--ok);background:var(--ok-soft)}
+    .callout strong{display:block;margin-bottom:4px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .card{padding:21px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 8px 24px rgba(35,32,50,.035)}
+    .card p:last-child,.callout p:last-child{margin-bottom:0}
+    .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .card h3{margin-bottom:0}
+    .card ul{margin:10px 0 0;padding-left:1.25rem}
+    .card li+li{margin-top:5px}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+    table{width:100%;min-width:760px;border-collapse:collapse;font-size:.91rem;line-height:1.48}
+    th,td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+    th{background:#efede7;color:#4d4e59;font-size:.76rem;letter-spacing:.045em;text-transform:uppercase}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#faf9ff}
+    .compact table{min-width:620px}
+    .trace{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;white-space:nowrap}
+    .script-block{margin-top:36px;padding:24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 4px 16px rgba(35,32,50,.025)}
+    .script-block h3{margin-bottom:4px;font-size:1rem}
+    .script-meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+    .script-meta .pill{font-size:.75rem}
+    .output-label{margin:14px 0 4px;font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+    .case-row td:first-child{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.82em;white-space:nowrap}
+    .auto-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.76rem;font-weight:800}
+    .auto-badge.done{background:var(--ok-soft);color:var(--ok)}
+    .auto-badge.manual{background:var(--na-soft);color:var(--na)}
+    .auto-badge.integration{background:var(--warn-soft);color:var(--warn)}
+    .note{color:var(--muted);font-size:.9rem}
+    footer{padding:34px 24px;border-top:1px solid var(--line);color:var(--muted);text-align:center;font-size:.86rem}
+    @media(max-width:780px){
+      html{scroll-padding-top:160px}
+      .doc-nav{align-items:flex-start;min-height:91px;padding:10px 16px}
+      .brand{padding-top:8px;font-size:.92rem}
+      .doc-links{justify-content:flex-end;flex-wrap:wrap;gap:3px}
+      .doc-links a{padding:5px 8px;font-size:.78rem}
+      .section-nav{top:91px;padding:8px 16px}
+      .hero{padding:50px 18px 24px}
+      h1{font-size:clamp(2.3rem,13vw,3.3rem)}
+      .lede{font-size:1.04rem}
+      main{padding:0 18px 64px}
+      section{margin-top:52px}
+      .section-heading{grid-template-columns:1fr;gap:3px}
+      .grid,.grid.three{grid-template-columns:1fr}
+      .card{padding:18px}
+      .card-head{display:block}
+      .card-head .status{margin-top:6px}
+      th,td{padding:11px 12px}
+    }
+    @media print{
+      .doc-nav,.section-nav{display:none}
+      body{background:#fff;font-size:10.5pt}
+      .hero,main{max-width:none}
+      section{break-inside:auto;margin-top:30px}
+      .card,.table-wrap{box-shadow:none}
+      a{color:inherit;text-decoration:none}
+    }
+  </style>
+</head>
+<body>
+  <nav class="doc-nav" aria-label="規格文件">
+    <a class="brand" href="#top">Document Tools · Specs</a>
+    <div class="doc-links">
+      <a href="prd.html">PRD</a>
+      <a href="srs.html">SRS</a>
+      <a href="sdd.html">SDD</a>
+      <a href="stp.html">STP</a>
+      <a href="std.html">STD</a>
+      <a href="#top" aria-current="page">STR</a>
+    </div>
+  </nav>
+  <nav class="section-nav" aria-label="本頁章節">
+    <a href="#control">文件控制</a>
+    <a href="#summary">執行摘要</a>
+    <a href="#environment">執行環境</a>
+    <a href="#scripts">腳本結果</a>
+    <a href="#coverage">案例覆蓋</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <p class="eyebrow">Software Test Report · STR-2026-07-29</p>
+    <h1>Document Tools<br>軟體測試報告</h1>
+    <p class="lede">本報告記錄 2026-07-29 當日執行 12 支 QA 腳本的真實結果，是該次執行的快照文件，不代表持續更新的即時測試狀態。數字與訊息文字均原封不動引自終端機輸出，未作任何改寫。其中 11 支於 17:01～17:08 執行，第 12 支（image-under-1mb）因初次執行遺漏，於同日 17:30 補跑，時間戳記如實區分兩個批次。</p>
+    <div class="hero-meta">
+      <span class="pill">執行日期 2026-07-29</span>
+      <span class="pill">執行時間 17:01–17:08、17:30（分兩批） (UTC+8)</span>
+      <span class="pill">腳本數：12 / 通過：12 / 失敗：0</span>
+      <span class="pill">直接追蹤 STD Case：42 / 通過：42</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ═══════ 文件控制 ═══════ -->
+    <section id="control">
+      <div class="section-heading">
+        <div><p class="eyebrow">Section 1</p><h2>文件控制</h2></div>
+      </div>
+
+      <div class="callout">
+        <strong>⚠️ 快照聲明</strong>
+        本報告僅代表 2026-07-29 當次執行的測試結果，不是持續更新的即時報告。環境版本、腳本內容或被測程式任何一項改變後，結果可能不同。若需驗證目前狀態，應重新執行相同的 12 支腳本並比對輸出數字。
+      </div>
+
+      <div class="table-wrap compact" style="margin-top:20px">
+        <table>
+          <thead><tr><th>欄位</th><th>值</th></tr></thead>
+          <tbody>
+            <tr><td>文件標識</td><td>STR-2026-07-29</td></tr>
+            <tr><td>報告類型</td><td>軟體測試報告（Software Test Report）</td></tr>
+            <tr><td>執行日期</td><td>2026-07-29</td></tr>
+            <tr><td>執行時間區間</td><td>17:01:23 – 17:07:01 (UTC+8)</td></tr>
+            <tr><td>Node.js 版本</td><td><code>v26.5.0</code>（執行指令：<code>node --version</code>）</td></tr>
+            <tr><td>Google Chrome 版本</td><td><code>150.0.7871.187</code>（執行指令：<code>/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome --version</code>）</td></tr>
+            <tr><td>document-tools.html SHA-256</td><td><code>36b40fd69aaa72665f0d5b927b962c2d690d64a5bb9bbf7ac6a9ca708435c9af</code>（執行指令：<code>shasum -a 256 document-tools.html</code>）</td></tr>
+            <tr><td>對應 STD 版本</td><td>67 個已自動化、2 個僅人工、0 個待自動化（與 <a href="std.html">specs/std.html</a> 一致）</td></tr>
+            <tr><td>資料來源聲明</td><td>本報告所有數字、雜湊、訊息文字均原封不動引自終端機 stdout，未作任何改寫或美化</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════ 執行摘要 ═══════ -->
+    <section id="summary">
+      <div class="section-heading">
+        <div><p class="eyebrow">Section 2</p><h2>執行摘要</h2></div>
+      </div>
+
+      <div class="callout ok" style="margin-bottom:20px">
+        <strong>✅ 全部通過</strong>
+        12 支腳本全數以 exit code 0 完成；42 個明確追蹤的 STD Case ID 全部 pass；0 個失敗。
+      </div>
+
+      <div class="grid three">
+        <div class="card">
+          <div class="card-head"><h3>腳本執行</h3><span class="status pass">12 / 12 PASS</span></div>
+          <ul>
+            <li>整合測試腳本：2 支（pdfjs-embed、pdf-compress）</li>
+            <li>STD 文件驗證：1 支（std）</li>
+            <li>STD 案例腳本：9 支（std-com、std-img-*、std-pdf-*、std-md、std-nfr、image-under-1mb）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>STD 案例追蹤</h3><span class="status pass">42 / 42 PASS</span></div>
+          <ul>
+            <li>直接以 case ID 追蹤的自動化案例：42</li>
+            <li>人工案例（本次未執行）：2</li>
+            <li>image-under-1mb 為事後補跑，時間戳記與其餘 11 支不同批次（見 §4）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>整合測試覆蓋</h3><span class="status integration">功能驗證</span></div>
+          <ul>
+            <li>pdfjs-embed：PDF 渲染、UI 狀態、下載、錯誤拒絕、資源清理</li>
+            <li>pdf-compress：PDF 壓縮流程、確認機制、結果展示</li>
+            <li>此兩支腳本未含顯式 STD Case ID，屬功能層級整合驗證</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-wrap compact" style="margin-top:24px">
+        <table>
+          <thead><tr><th>腳本名稱</th><th>類型</th><th>開始時間</th><th>Exit Code</th><th>結果</th><th>直接追蹤 Case 數</th></tr></thead>
+          <tbody>
+            <tr><td class="trace">pdfjs-embed.browser.mjs</td><td>整合測試</td><td>17:01:23</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>— （無顯式 Case ID）</td></tr>
+            <tr><td class="trace">pdf-compress.browser.mjs</td><td>整合測試</td><td>17:04:22</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>— （無顯式 Case ID）</td></tr>
+            <tr><td class="trace">std.browser.mjs</td><td>文件驗證</td><td>17:04:34</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>— （meta 驗證）</td></tr>
+            <tr><td class="trace">std-com.browser.mjs</td><td>STD 案例</td><td>17:05:03</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>6</td></tr>
+            <tr><td class="trace">std-img-convert.browser.mjs</td><td>STD 案例</td><td>17:05:16</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>3</td></tr>
+            <tr><td class="trace">std-img-resize.browser.mjs</td><td>STD 案例</td><td>17:05:28</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>3</td></tr>
+            <tr><td class="trace">std-img-output.browser.mjs</td><td>STD 案例</td><td>17:05:37</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>3</td></tr>
+            <tr><td class="trace">std-img-to-pdf.browser.mjs</td><td>STD 案例</td><td>17:05:44</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>3</td></tr>
+            <tr><td class="trace">std-pdf-split-err.browser.mjs</td><td>STD 案例</td><td>17:05:54</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>1</td></tr>
+            <tr><td class="trace">std-md.browser.mjs</td><td>STD 案例</td><td>17:06:11</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>11</td></tr>
+            <tr><td class="trace">std-nfr.browser.mjs</td><td>STD 案例</td><td>17:06:40</td><td><code>0</code></td><td><span class="status pass">PASS</span></td><td>9</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ═══════ 執行環境 ═══════ -->
+    <section id="environment">
+      <div class="section-heading">
+        <div><p class="eyebrow">Section 3</p><h2>執行環境</h2></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h3>軟體版本</h3>
+          <ul>
+            <li><strong>Node.js：</strong><code>v26.5.0</code></li>
+            <li><strong>Google Chrome：</strong><code>150.0.7871.187</code></li>
+            <li><strong>Playwright：</strong>透過 <code>playwright</code> launcher 調用（Python + Chromium headless）</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>被測程式基線</h3>
+          <ul>
+            <li><strong>檔案：</strong><code>document-tools.html</code></li>
+            <li><strong>SHA-256：</strong><code style="font-size:.8em;word-break:break-all">36b40fd69aaa72665f0d5b927b962c2d690d64a5bb9bbf7ac6a9ca708435c9af</code></li>
+            <li><strong>確認指令：</strong><code>shasum -a 256 document-tools.html</code></li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">所有腳本均在 macOS 本機以 headless Chrome 執行，無網路請求（離線模式）。測試資料（PDF、圖片、Markdown 等）均為 qa/ 目錄內的靜態測試固件。</p>
+    </section>
+
+    <!-- ═══════ 腳本執行結果 ═══════ -->
+    <section id="scripts">
+      <div class="section-heading">
+        <div><p class="eyebrow">Section 4</p><h2>腳本執行結果</h2></div>
+      </div>
+      <p>以下依執行順序列出 12 支腳本的完整終端機輸出（原文引用，未改寫）、exit code 與 pass/fail；前 11 支為原始批次（17:01～17:08），第 12 支為事後補跑（17:30），見各腳本區塊的時間戳記。</p>
+
+      <!-- Script 1: pdfjs-embed -->
+      <div class="script-block" id="s-pdfjs">
+        <div class="card-head">
+          <h3>腳本 1：<code>node qa/pdfjs-embed.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:01:23</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge integration">整合測試</span>
+        </div>
+        <p><strong>測試範疇：</strong>PDF.js 版本與 Worker 載入、PDF 渲染（版本 6.1.200、頁數/尺寸/Worker 大小/圖片類型/白色角落像素）、UI 狀態機（blank/over/reverse/selected/png/jpeg 各驗證訊息與按鈕狀態）、下載檔名格式（補零、單頁、ZIP）、錯誤訊息（corrupt.pdf 損壞拒絕、encrypted.pdf 加密拒絕）、資源清理（activeUrls: 0, activeWorkers: 0）、PDF 合併與選頁。</p>
+        <p class="note">此腳本無顯式 STD Case ID，屬 PDF 工作流程的整合驗證，功能上對應 STD-PDF-001/002/003 系列、STD-ERR-COM-001-01/02、STD-COM-002-03 的驗證意圖，但不以 Case ID 為單位追蹤。</p>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'pdfjs': {'version': '6.1.200', 'pages': 1, 'width': 100, 'height': 200, 'workerBytes': 1197383, 'jpegType': 'image/jpeg', 'pngType': 'image/png', 'whiteCorner': [255, 255, 255, 255]}, 'ui': {'states': {'blank': {'buttonDisabled': False, 'validation': '頁碼範圍有效；將輸出全部 3 頁。', 'invalid': 'false', 'qualityHidden': False, 'qualityValue': '90%'}, 'over': {'buttonDisabled': True, 'validation': '「4」超出來源 PDF 的 3 頁。', 'invalid': 'true', 'qualityHidden': False, 'qualityValue': '90%'}, 'reverse': {'buttonDisabled': True, 'validation': '「3-1」的起始頁不可大於結束頁。', 'invalid': 'true', 'qualityHidden': False, 'qualityValue': '90%'}, 'selected': {'buttonDisabled': False, 'validation': '頁碼範圍有效；已選 3 頁。', 'invalid': 'false', 'qualityHidden': False, 'qualityValue': '90%'}, 'png': {'buttonDisabled': False, 'validation': '頁碼範圍有效；已選 3 頁。', 'invalid': 'false', 'qualityHidden': True, 'qualityValue': '90%'}, 'jpeg': {'buttonDisabled': False, 'validation': '頁碼範圍有效；已選 3 頁。', 'invalid': 'false', 'qualityHidden': False, 'qualityValue': '82%'}}, 'sourceOptions': 1, 'scale': '2'}, 'downloads': {'single': 'three-pages-page-002.png', 'zip': ['001-three-pages-page-001.jpg', '002-three-pages-page-002.jpg', '003-three-pages-page-003.jpg']}, 'resources': {'activeUrls': 0, 'activeWorkers': 0, 'statuses': ['正在載入 three-pages.pdf…', '正在轉換第 1／3 頁（來源第 1 頁）…', '正在轉換第 2／3 頁（來源第 2 頁）…', '正在轉換第 3／3 頁（來源第 3 頁）…', '正在打包 3 張圖片…', '正在打包 3 張圖片… 33%', '正在打包 3 張圖片… 67%', '正在打包 3 張圖片… 100%', '已將 3 頁轉成圖片並打包 ZIP 下載。', '正在檢查 1 個 PDF…', '已載入 0 個 PDF；無法載入：corrupt.pdf：檔案已損壞、格式不完整，或不是可讀取的 PDF。', '正在檢查 1 個 PDF…', '已載入 0 個 PDF；無法載入：encrypted.pdf：此 PDF 已加密或受密碼保護，第一版不支援處理。', '正在檢查 1 個 PDF…', '已載入 1 個 PDF，可調整順序後合併。', '正在載入 rotated.pdf…', '正在轉換第 1／1 頁（來源第 1 頁）…', '已將 1 頁轉成圖片並開始下載。', '正在檢查 1 個 PDF…', '已載入 1 個 PDF，可調整順序後合併。', '正在載入 large-24-pages.pdf…', '正在轉換第 1／24 頁（來源第 1 頁）…', '正在轉換第 2／24 頁（來源第 2 頁）…', '正在轉換第 3／24 頁（來源第 3 頁）…', '正在轉換第 4／24 頁（來源第 4 頁）…', '正在轉換第 5／24 頁（來源第 5 頁）…', '正在轉換第 6／24 頁（來源第 6 頁）…', '正在轉換第 7／24 頁（來源第 7 頁）…', '正在轉換第 8／24 頁（來源第 8 頁）…', '正在轉換第 9／24 頁（來源第 9 頁）…', '正在轉換第 10／24 頁（來源第 10 頁）…', '正在轉換第 11／24 頁（來源第 11 頁）…', '正在轉換第 12／24 頁（來源第 12 頁）…', '正在轉換第 13／24 頁（來源第 13 頁）…', '正在轉換第 14／24 頁（來源第 14 頁）…', '正在轉換第 15／24 頁（來源第 15 頁）…', '正在轉換第 16／24 頁（來源第 16 頁）…', '正在轉換第 17／24 頁（來源第 17 頁）…', '正在轉換第 18／24 頁（來源第 18 頁）…', '正在轉換第 19／24 頁（來源第 19 頁）…', '正在轉換第 20／24 頁（來源第 20 頁）…', '正在轉換第 21／24 頁（來源第 21 頁）…', '正在轉換第 22／24 頁（來源第 22 頁）…', '正在轉換第 23／24 頁（來源第 23 頁）…', '正在轉換第 24／24 頁（來源第 24 頁）…', '正在打包 24 張圖片…', '正在打包 24 張圖片… 4%', '正在打包 24 張圖片… 8%', '正在打包 24 張圖片… 13%', '正在打包 24 張圖片… 17%', '正在打包 24 張圖片… 21%', '正在打包 24 張圖片… 25%', '正在打包 24 張圖片… 29%', '正在打包 24 張圖片… 33%', '正在打包 24 張圖片… 38%', '正在打包 24 張圖片… 42%', '正在打包 24 張圖片… 46%', '正在打包 24 張圖片… 50%', '正在打包 24 張圖片… 54%', '正在打包 24 張圖片… 58%', '正在打包 24 張圖片… 63%', '正在打包 24 張圖片… 67%', '正在打包 24 張圖片… 71%', '正在打包 24 張圖片… 75%', '正在打包 24 張圖片… 79%', '正在打包 24 張圖片… 83%', '正在打包 24 張圖片… 88%', '正在打包 24 張圖片… 92%', '正在打包 24 張圖片… 96%', '正在打包 24 張圖片… 100%', '已將 24 頁轉成圖片並打包 ZIP 下載。', '正在載入 large-24-pages.pdf…', '正在轉換第 1／24 頁（來源第 1 頁）…', 'PDF 頁面工具的目前工作資料已清除。', '正在檢查 2 個 PDF…', '已載入 2 個 PDF，可調整順序後合併。', '正在載入 first.pdf…', '正在轉換第 1／1 頁（來源第 1 頁）…', '已將 1 頁轉成圖片並開始下載。', '正在合併 PDF…', '正在合併第 1／2 個 PDF…', '正在合併第 2／2 個 PDF…', '已依目前順序合併為 3 頁 PDF 並開始下載。', '正在解析頁碼並建立輸出…', '已將選取的 2 頁合成單一 PDF 並開始下載。']}}</pre>
+        <p class="note">關鍵觀測值：PDF.js version <strong>6.1.200</strong>、workerBytes <strong>1197383</strong>、whiteCorner <strong>[255,255,255,255]</strong>、activeUrls <strong>0</strong>、activeWorkers <strong>0</strong>（資源完整清理）、corrupt.pdf 與 encrypted.pdf 均正確拒絕並顯示中文錯誤訊息。</p>
+      </div>
+
+      <!-- Script 2: pdf-compress -->
+      <div class="script-block" id="s-pdf-compress">
+        <div class="card-head">
+          <h3>腳本 2：<code>node qa/pdf-compress.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:04:22</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge integration">整合測試</span>
+        </div>
+        <p><strong>測試範疇：</strong>PDF 壓縮初始狀態（警告可見、確認停用、壓縮停用）、載入 PDF 後確認流程、三種預設（清晰/平衡/較小）、壓縮執行結果（包含「輸出未縮小」警告與來源/輸出大小）、來源更換後狀態重設、清除後還原、無效 PDF 拒絕（corrupt/encrypted/empty）、掃描尺寸、記憶體不足錯誤模擬、Worker 釋放確認、零外部請求。</p>
+        <p class="note">此腳本無顯式 STD Case ID，屬 PDF 壓縮工作流程的整合驗證，功能上對應 STD-PDF-004/005 系列的驗證意圖。</p>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'initial': {'warningVisible': True, 'warning': '\n                注意：這是有損的圖片化壓縮，請保留原始 PDF。\n                \n                  每一頁都會轉成圖片，文字可能無法選取或搜尋。\n                  連結、表單、註解、附件、書籤、數位簽章及無障礙結構不會保留。\n                  壓縮結果不保證一定比來源檔案小。\n                \n              ', 'confirmationDisabled': True, 'compressDisabled': True, 'resultHidden': True, 'presets': ['清晰', '平衡', '較小']}, 'loaded': {'sourceCount': 2, 'confirmationDisabled': False, 'confirmationChecked': False, 'compressDisabled': True, 'validation': '請先確認圖片化限制；first.pdf 共 3 頁。'}, 'presetNotes': {'clear': '清晰：偏重頁面細節，輸出可能較大；不保證特定壓縮比例。', 'balanced': '平衡：兼顧頁面細節與檔案大小；不保證特定壓縮比例。', 'small': '較小：優先降低影像資料量，細字與線條可能較模糊；不保證輸出一定更小。'}, 'confirmed': {'confirmationChecked': True, 'compressDisabled': False, 'validation': '已確認圖片化限制；first.pdf 共 3 頁。'}, 'processing': {'title': '圖片化 PDF 已建立，但輸出未縮小', 'summary': '來源 604 B・輸出 6.9 KB・縮減比例：未縮小（增加 1068.2%）・3 頁・預設「平衡」', 'warning': '輸出未縮小：來源可能已充分壓縮，或圖片化資料反而較大。此檔案為圖片化 PDF，請保留原始 PDF。', 'notSmaller': True, 'downloadDisabled': False, 'statuses': ['正在載入 first.pdf…', '正在圖片化壓縮第 1／3 頁（平衡）…', '正在圖片化壓縮第 2／3 頁（平衡）…', '正在圖片化壓縮第 3／3 頁（平衡）…', '正在完成圖片化 PDF…', '已建立 3 頁圖片化 PDF，但輸出未縮小。']}, 'downloadedSizes': [(200, 300), (400, 200), (250, 250)], 'sourceChanged': {'confirmationChecked': False, 'compressDisabled': True, 'resultHidden': True}, 'cleared': {'confirmationDisabled': True, 'confirmationChecked': False, 'compressDisabled': True, 'preset': 'balanced', 'resultHidden': True}, 'invalidResult': {'status': '已載入 0 個 PDF；無法載入：corrupt.pdf：檔案已損壞、格式不完整，或不是可讀取的 PDF。；encrypted.pdf：此 PDF 已加密或受密碼保護，第一版不支援處理。；empty.pdf：PDF 不含可合併的頁面。', 'itemCount': 0, 'compressDisabled': True, 'resultHidden': True}, 'scanSizes': [635185, 219856, 56165], 'textOutput': '', 'largePageCount': 12, 'memoryResult': {'status': 'PDF 圖片化壓縮失敗：瀏覽器記憶體不足，無法完成此 PDF。請關閉其他分頁，或改用較小預設後重試。', 'resultHidden': True, 'downloadDisabled': True, 'workerReleased': True}, 'pageErrors': [], 'externalRequests': []}</pre>
+        <p class="note">關鍵觀測值：scanSizes <strong>[635185, 219856, 56165]</strong>、processing summary「來源 604 B・輸出 6.9 KB・縮減比例：未縮小（增加 1068.2%）・3 頁」、workerReleased <strong>True</strong>、externalRequests <strong>[]</strong>。</p>
+      </div>
+
+      <!-- Script 3: std -->
+      <div class="script-block" id="s-std">
+        <div class="card-head">
+          <h3>腳本 3：<code>node qa/std.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:04:34</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge integration">文件驗證</span>
+        </div>
+        <p><strong>測試範疇：</strong>STD 文件結構正確性：23 條追溯行、69 個 Case、67 已自動化、0 規格完成待自動化、2 僅人工；無重複 ID；無斷鏈；零外部請求；桌面與手機版面截圖（含滑動表格計數）。</p>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'document': 'std.html', 'traceRows': 23, 'caseRows': 69, 'done': 67, 'pending': 0, 'manual': 2, 'directFileResources': [], 'nestedSubpathResources': [], 'duplicateIds': 0, 'brokenLinks': 0, 'externalRequests': 0, 'pageErrors': 0, 'screenshots': ['std-desktop.png', 'std-desktop-automation.png', 'std-desktop-case.png', {'viewport': {'width': 1440, 'height': 1000}, 'pageHeight': 18913, 'viewportWidth': 1440, 'bodyScrollWidth': 1440, 'documentScrollWidth': 1440, 'docNavHeight': 62, 'sectionNavHeight': 51, 'headingVisible': True, 'currentNavCount': 1, 'tableCount': 27, 'scrollableTableCount': 0}, 'std-mobile.png', 'std-mobile-automation.png', 'std-mobile-case.png', {'viewport': {'width': 390, 'height': 844}, 'pageHeight': 29615, 'viewportWidth': 390, 'bodyScrollWidth': 390, 'documentScrollWidth': 390, 'docNavHeight': 91, 'sectionNavHeight': 51, 'headingVisible': True, 'currentNavCount': 1, 'tableCount': 27, 'scrollableTableCount': 27}]}</pre>
+        <p class="note">關鍵觀測值：traceRows <strong>23</strong>、caseRows <strong>69</strong>、done <strong>67</strong>、pending <strong>0</strong>、manual <strong>2</strong>、duplicateIds <strong>0</strong>、brokenLinks <strong>0</strong>、externalRequests <strong>0</strong>、pageErrors <strong>0</strong>。</p>
+      </div>
+
+      <!-- Script 4: std-com -->
+      <div class="script-block" id="s-std-com">
+        <div class="card-head">
+          <h3>腳本 4：<code>node qa/std-com.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:03</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">6 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'com_001_01': {'case': 'STD-COM-001-01', 'status': 'pass', 'pageErrors': []}, 'com_001_02': {'case': 'STD-COM-001-02', 'status': 'pass', 'tabindices': {'image': -1, 'pdf': -1, 'markdown': 0}, 'pageErrors': []}, 'com_001_03': {'case': 'STD-COM-001-03', 'status': 'pass', 'imageItemsAfterSwitch': 3, 'pdfItemsAfterSwitch': 1, 'pageErrors': []}, 'com_002_01': {'case': 'STD-COM-002-01', 'status': 'pass', 'resultMagic': [255, 216, 255], 'resultDownloadName': 'source.jpg', 'sourceName': 'source.png', 'pageErrors': []}, 'com_002_02': {'case': 'STD-COM-002-02', 'status': 'pass', 'zipDisabledBeforeConvert': True, 'pdfItemsAfterImageClear': 1, 'pageErrors': []}, 'err_com_001_03': {'case': 'STD-ERR-COM-001-03', 'status': 'pass', 'errorShown': '批次轉換失敗：瀏覽器無法產生指定格式的圖片。', 'zipDisabledAfterFailure': True, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-COM-001-01">STD-COM-001-01</a></td><td>正常</td><td>pageErrors: []</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-COM-001-02">STD-COM-001-02</a></td><td>邊界</td><td>tabindices: {image: -1, pdf: -1, markdown: 0}</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-COM-001-03">STD-COM-001-03</a></td><td>錯誤</td><td>imageItemsAfterSwitch: 3, pdfItemsAfterSwitch: 1</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-COM-002-01">STD-COM-002-01</a></td><td>正常</td><td>resultMagic: [255, 216, 255], resultDownloadName: 'source.jpg'</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-COM-002-02">STD-COM-002-02</a></td><td>邊界</td><td>zipDisabledBeforeConvert: True, pdfItemsAfterImageClear: 1</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-ERR-COM-001-03">STD-ERR-COM-001-03</a></td><td>錯誤</td><td>errorShown: '批次轉換失敗：瀏覽器無法產生指定格式的圖片。', zipDisabledAfterFailure: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 5: std-img-convert -->
+      <div class="script-block" id="s-std-img-convert">
+        <div class="card-head">
+          <h3>腳本 5：<code>node qa/std-img-convert.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:16</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">3 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'img_001_01': {'case': 'STD-IMG-001-01', 'status': 'pass', 'jpgMagic': [255, 216, 255], 'webpMagic': [82, 73, 70, 70, 48, 2, 0, 0, 87, 69, 66, 80], 'pngMagic': [137, 80, 78, 71], 'jpgFileName': 'original.jpg', 'webpFileName': 'original.webp', 'pngFileName': 'original.png', 'pageErrors': []}, 'img_001_02': {'case': 'STD-IMG-001-02', 'status': 'pass', 'rejectionStatus': '已加入 0 張圖片；無法讀取：disguised.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。', 'itemCount': 0, 'pageErrors': []}, 'img_001_03': {'case': 'STD-IMG-001-03', 'status': 'pass', 'rejectionStatus': '已加入 0 張圖片；無法讀取：empty.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。', 'itemCount': 0, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-001-01">STD-IMG-001-01</a></td><td>正常</td><td>jpgMagic: [255,216,255], webpMagic: [82,73,70,70,…], pngMagic: [137,80,78,71]</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-001-02">STD-IMG-001-02</a></td><td>邊界</td><td>rejectionStatus: '已加入 0 張圖片…disguised.png…', itemCount: 0</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-001-03">STD-IMG-001-03</a></td><td>錯誤</td><td>rejectionStatus: '已加入 0 張圖片…empty.png…', itemCount: 0</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 6: std-img-resize -->
+      <div class="script-block" id="s-std-img-resize">
+        <div class="card-head">
+          <h3>腳本 6：<code>node qa/std-img-resize.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:28</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">3 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'img_002_01': {'case': 'STD-IMG-002-01', 'status': 'pass', 'outputSize': [50, 40], 'cornerPixel': [12, 176, 55], 'pageErrors': []}, 'img_002_02': {'case': 'STD-IMG-002-02', 'status': 'pass', 'convertDisabledAtZero': True, 'convertDisabledAtNeg': True, 'convertEnabledAfterClear': True, 'pageErrors': []}, 'img_002_03': {'case': 'STD-IMG-002-03', 'status': 'pass', 'errorStatus': '批次轉換失敗：瀏覽器無法產生指定格式的圖片。', 'zipDisabledAfterFailure': True, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-002-01">STD-IMG-002-01</a></td><td>正常</td><td>outputSize: [50, 40], cornerPixel: [12, 176, 55]</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-002-02">STD-IMG-002-02</a></td><td>邊界</td><td>convertDisabledAtZero: True, convertDisabledAtNeg: True, convertEnabledAfterClear: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-002-03">STD-IMG-002-03</a></td><td>錯誤</td><td>errorStatus: '批次轉換失敗：瀏覽器無法產生指定格式的圖片。', zipDisabledAfterFailure: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 7: std-img-output -->
+      <div class="script-block" id="s-std-img-output">
+        <div class="card-head">
+          <h3>腳本 7：<code>node qa/std-img-output.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:37</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">3 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'img_003_01': {'case': 'STD-IMG-003-01', 'status': 'pass', 'singleFileName': 'img1.jpg', 'zipFileCount': 3, 'zipNames': ['img1.jpg', 'img2.jpg', 'img3.jpg'], 'pageErrors': []}, 'img_003_02': {'case': 'STD-IMG-003-02', 'status': 'pass', 'loadStatus': '已加入 3 張圖片；無法讀取：corrupt.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。', 'successItemCount': 3, 'zipFileCount': 3, 'pageErrors': []}, 'img_003_03': {'case': 'STD-IMG-003-03', 'status': 'pass', 'statusText': '已加入 0 張圖片；無法讀取：corrupt1.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。；corrupt2.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。；corrupt3.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。；corrupt4.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。', 'itemCount': 0, 'convertDisabled': True, 'zipDisabled': True, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-003-01">STD-IMG-003-01</a></td><td>正常</td><td>singleFileName: 'img1.jpg', zipFileCount: 3, zipNames: ['img1.jpg','img2.jpg','img3.jpg']</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-003-02">STD-IMG-003-02</a></td><td>邊界</td><td>loadStatus 含 corrupt.png 拒絕, successItemCount: 3, zipFileCount: 3</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-003-03">STD-IMG-003-03</a></td><td>錯誤</td><td>itemCount: 0, convertDisabled: True, zipDisabled: True（全部 4 張 corrupt 均被拒絕）</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 8: std-img-to-pdf -->
+      <div class="script-block" id="s-std-img-to-pdf">
+        <div class="card-head">
+          <h3>腳本 8：<code>node qa/std-img-to-pdf.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:44</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">3 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'img_005_01': {'case': 'STD-IMG-005-01', 'status': 'pass', 'namesAfterReorder': ['img2-green.png', 'img3-blue.png', 'img1-red.png'], 'pdfPageCount': 3, 'pageErrors': []}, 'img_005_02': {'case': 'STD-IMG-005-02', 'status': 'pass', 'page0': {'w': 131.69291338582678, 'h': 206.69291338582676}, 'page1': {'w': 206.69291338582676, 'h': 131.69291338582678}, 'pageErrors': []}, 'img_005_03': {'case': 'STD-IMG-005-03', 'status': 'pass', 'disabledInitially': True, 'enabledAfterLoad': True, 'disabledAfterClear': True, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-005-01">STD-IMG-005-01</a></td><td>正常</td><td>namesAfterReorder: ['img2-green.png','img3-blue.png','img1-red.png'], pdfPageCount: 3</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-005-02">STD-IMG-005-02</a></td><td>邊界</td><td>page0: {w: 131.69…, h: 206.69…}, page1: {w: 206.69…, h: 131.69…}（直/橫正確）</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-IMG-005-03">STD-IMG-005-03</a></td><td>錯誤</td><td>disabledInitially: True, enabledAfterLoad: True, disabledAfterClear: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 9: std-pdf-split-err -->
+      <div class="script-block" id="s-std-pdf-split-err">
+        <div class="card-head">
+          <h3>腳本 9：<code>node qa/std-pdf-split-err.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:05:54</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">1 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'case': 'STD-PDF-002-03', 'status': 'pass', 'validationMessage': '「5」超出來源 PDF 的 3 頁。', 'splitButtonDisabled': True, 'pageErrors': []}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-PDF-002-03">STD-PDF-002-03</a></td><td>錯誤</td><td>validationMessage: '「5」超出來源 PDF 的 3 頁。', splitButtonDisabled: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Script 10: std-md -->
+      <div class="script-block" id="s-std-md">
+        <div class="card-head">
+          <h3>腳本 10：<code>node qa/std-md.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:06:11</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">11 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'md_001_01': {'case': 'STD-MD-001-01', 'status': 'pass', 'savedFileName': 'test.md', 'contentMatch': True, 'pageErrors': []}, 'md_001_02': {'case': 'STD-MD-001-02', 'status': 'pass', 'emptyEditorAfterEmptyFile': True, 'largeMdCharCount': 560000, 'pageErrors': []}, 'md_001_03': {'case': 'STD-MD-001-03', 'status': 'pass', 'errorShown': 'Markdown 載入失敗：模擬讀取失敗', 'editorPreserved': True, 'pageErrors': []}, 'md_002_01': {'case': 'STD-MD-002-01', 'status': 'pass', 'domCheck': {'h1Count': 1, 'ulCount': 1, 'tableCount': 1, 'aCount': 1, 'codeCount': 1}, 'pageErrors': []}, 'md_002_02': {'case': 'STD-MD-002-02', 'status': 'pass', 'alertFired': [], 'domCheck': {'scripts': 0, 'onerrors': 0, 'jsLinks': 0, 'h2Count': 1, 'tableCount': 1}, 'pageErrors': []}, 'md_002_03': {'case': 'STD-MD-002-03', 'status': 'pass', 'editorLenAfter': 50007, 'previewVisible': True, 'pageErrors': []}, 'md_003_01': {'case': 'STD-MD-003-01', 'status': 'pass', 'htmlHasH1': True, 'htmlHasTable': True, 'pageErrors': []}, 'md_003_02': {'case': 'STD-MD-003-02', 'status': 'pass', 'htmlFileSize': 2739, 'pageErrors': []}, 'md_003_03': {'case': 'STD-MD-003-03', 'status': 'pass', 'alertFiredOnOpen': [], 'pageErrors': []}, 'md_004_01': {'case': 'STD-MD-004-01', 'status': 'pass', 'printCalled': True, 'printModeActiveBeforePrint': True, 'pageErrors': []}, 'md_004_02': {'case': 'STD-MD-004-02', 'status': 'pass', 'printModeRemovedAfterAfterprint': True, 'workspaceVisibleAfterCancel': True, 'pageErrors': []}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-MD-001-01">STD-MD-001-01</a></td><td>正常</td><td>savedFileName: 'test.md', contentMatch: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-001-02">STD-MD-001-02</a></td><td>邊界</td><td>emptyEditorAfterEmptyFile: True, largeMdCharCount: 560000</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-001-03">STD-MD-001-03</a></td><td>錯誤</td><td>errorShown: 'Markdown 載入失敗：模擬讀取失敗', editorPreserved: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-002-01">STD-MD-002-01</a></td><td>正常</td><td>domCheck: {h1Count:1, ulCount:1, tableCount:1, aCount:1, codeCount:1}</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-002-02">STD-MD-002-02</a></td><td>邊界</td><td>alertFired: [], domCheck: {scripts:0, onerrors:0, jsLinks:0, h2Count:1, tableCount:1}</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-002-03">STD-MD-002-03</a></td><td>錯誤</td><td>editorLenAfter: 50007, previewVisible: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-003-01">STD-MD-003-01</a></td><td>正常</td><td>htmlHasH1: True, htmlHasTable: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-003-02">STD-MD-003-02</a></td><td>邊界</td><td>htmlFileSize: 2739</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-003-03">STD-MD-003-03</a></td><td>錯誤</td><td>alertFiredOnOpen: []（無 XSS 彈窗）</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-004-01">STD-MD-004-01</a></td><td>正常</td><td>printCalled: True, printModeActiveBeforePrint: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-MD-004-02">STD-MD-004-02</a></td><td>邊界</td><td>printModeRemovedAfterAfterprint: True, workspaceVisibleAfterCancel: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn" style="margin-top:12px">
+          <strong>STD-MD-004-03（人工案例，本次未執行）</strong>
+          此案例驗證瀏覽器列印對話框的實際 PDF 輸出外觀，需要人工操作瀏覽器並視覺確認，本來就不適合自動化。本次 12 支腳本均為自動化執行，此案例不在執行範圍。
+        </div>
+      </div>
+
+      <!-- Script 11: std-nfr -->
+      <div class="script-block" id="s-std-nfr">
+        <div class="card-head">
+          <h3>腳本 11：<code>node qa/std-nfr.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">開始 17:06:40</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">9 個 STD Case</span>
+        </div>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{'nfr_priv_001_02': {'case': 'STD-NFR-PRIV-001-02', 'status': 'pass', 'externalRequests': [], 'canaryInConsole': [], 'pageErrors': []}, 'nfr_priv_001_03': {'case': 'STD-NFR-PRIV-001-03', 'status': 'pass', 'externalRequests': [], 'pageErrors': []}, 'nfr_off_001_02': {'case': 'STD-NFR-OFF-001-02', 'status': 'pass', 'pdfVisible': True, 'mdVisible': True, 'imgVisible': True, 'pageErrors': []}, 'nfr_sec_001_01': {'case': 'STD-NFR-SEC-001-01', 'status': 'pass', 'cspContent': "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'n", 'pageErrors': []}, 'nfr_sec_001_02': {'case': 'STD-NFR-SEC-001-02', 'status': 'pass', 'workerSrcBlobOnly': True, 'note': 'script-src unsafe-inline 為單檔架構必要，已記錄於 findings F-002', 'pageErrors': []}, 'nfr_sec_001_03': {'case': 'STD-NFR-SEC-001-03', 'status': 'pass', 'alertFired': [], 'scriptTagsInPreview': 0, 'pageErrors': []}, 'nfr_perf_001_02': {'case': 'STD-NFR-PERF-001-02', 'status': 'pass', 'compressDisabledDuringPdfToImages': True, 'pageErrors': []}, 'nfr_comp_001_02': {'case': 'STD-NFR-COMP-001-02', 'status': 'pass', 'noOverflow': True, 'namesAfterMoveDown': ['b.png', 'a.png'], 'pageErrors': []}, 'nfr_maint_001_02': {'case': 'STD-NFR-MAINT-001-02', 'status': 'pass', 'originalHash': '36b40fd69aaa7266', 'rebuiltHash': '7b36e47e5c4fd614', 'restoredHash': '36b40fd69aaa7266', 'buildSuccess': True, 'note': '改動實際嵌入的 JSZip 原始碼後雜湊確實改變；還原依賴後重建雜湊回到原值。'}}</pre>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-PRIV-001-02">STD-NFR-PRIV-001-02</a></td><td>邊界</td><td>externalRequests: [], canaryInConsole: []</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-PRIV-001-03">STD-NFR-PRIV-001-03</a></td><td>錯誤</td><td>externalRequests: []</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-OFF-001-02">STD-NFR-OFF-001-02</a></td><td>邊界</td><td>pdfVisible: True, mdVisible: True, imgVisible: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-SEC-001-01">STD-NFR-SEC-001-01</a></td><td>正常</td><td>cspContent: "default-src 'none'; script-src 'unsafe-inline'; …connect-src 'none'…"</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-SEC-001-02">STD-NFR-SEC-001-02</a></td><td>邊界</td><td>workerSrcBlobOnly: True（script-src unsafe-inline 已記錄為 findings F-002）</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-SEC-001-03">STD-NFR-SEC-001-03</a></td><td>錯誤</td><td>alertFired: [], scriptTagsInPreview: 0（XSS 防禦有效）</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-PERF-001-02">STD-NFR-PERF-001-02</a></td><td>邊界</td><td>compressDisabledDuringPdfToImages: True</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-COMP-001-02">STD-NFR-COMP-001-02</a></td><td>邊界</td><td>noOverflow: True, namesAfterMoveDown: ['b.png', 'a.png']</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#STD-NFR-MAINT-001-02">STD-NFR-MAINT-001-02</a></td><td>邊界</td><td>originalHash: '36b40fd69aaa7266', rebuiltHash: '7b36e47e5c4fd614', restoredHash: '36b40fd69aaa7266', buildSuccess: True</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn" style="margin-top:12px">
+          <strong>STD-NFR-COMP-001-03（人工案例，本次未執行）</strong>
+          此案例驗證跨瀏覽器（Safari、Firefox 等）的相容性，需要人工在不同瀏覽器環境中操作並觀察，本來就不適合自動化。本次腳本均以 Chromium headless 執行，此案例不在執行範圍。
+        </div>
+      </div>
+
+      <!-- Script 12: image-under-1mb（事後補充執行，非原始 11 支同批次） -->
+      <div class="script-block" id="s-image-under-1mb">
+        <div class="card-head">
+          <h3>腳本 12：<code>node qa/image-under-1mb.browser.mjs</code></h3>
+          <span class="status pass">PASS</span>
+        </div>
+        <div class="script-meta">
+          <span class="pill">補充執行 2026-07-29 17:30</span>
+          <span class="pill">exit code 0</span>
+          <span class="auto-badge done">3 個 STD Case（IMG-004）</span>
+        </div>
+        <div class="callout warn" style="margin-bottom:12px">
+          <strong>事後補充說明</strong>
+          此腳本原本就在既定的 12 支清單內，但初次執行時被遺漏，僅完成 11 支。使用者確認後於同日稍晚（17:30）補跑，結果附加於此，時間戳記與其餘 11 支（17:01～17:08 左右）不同批次，如實標示，不併入原始快照的執行時段。
+        </div>
+        <p><strong>測試範疇：</strong>圖片自動壓縮至 1 MiB：已達標原檔保留、原尺寸格式／品質嘗試、必要時等比例縮小、透明背景色轉換、批次部分失敗處理、單張與 ZIP 下載、損壞圖片拒絕。</p>
+        <p class="output-label">終端機 stdout（原文）</p>
+        <pre>{
+  "status": "1 MB 壓縮完成：2 張達標。",
+  "targetZipDisabled": false,
+  "itemCount": 2,
+  "targetRows": [
+    {"status": "met", "bytes": 279, "width": 64, "height": 64, "type": "image/png", "text": "1 MB 目標：達標・PNG・64 × 64・279 B・原檔已達標，未重新編碼"},
+    {"status": "met", "bytes": 998541, "width": 1400, "height": 1400, "type": "image/jpeg", "text": "1 MB 目標：達標・JPG・1400 × 1400・975.1 KB・維持原始尺寸"}
+  ],
+  "formatAndDownscale": {
+    "rows": {
+      "small-transparent.png": {"status": "met", "bytes": 279, "width": 64, "height": 64, "type": "image/png", "text": "1 MB 目標：達標・PNG・64 × 64・279 B・原檔已達標，未重新編碼"},
+      "must-downscale.png": {"status": "met", "bytes": 1006653, "width": 2340, "height": 2340, "type": "image/jpeg", "text": "1 MB 目標：達標・JPG・2340 × 2340・983.1 KB・已等比例縮小"}
+    },
+    "transparentCorner": [18, 172, 52, 255]
+  },
+  "mixedBatch": {
+    "status": "1 MB 壓縮完成：1 張達標，1 張未達標或失敗。",
+    "rows": [
+      {"status": "met", "text": "1 MB 目標：達標・PNG・32 × 32・134 B・原檔已達標，未重新編碼"},
+      {"status": "error", "text": "1 MB 目標：失敗・瀏覽器無法產生指定格式的圖片。"}
+    ]
+  },
+  "brokenImageStatus": "已加入 0 張圖片；無法讀取：broken.png 無法讀取：內容不是支援的圖片格式（PNG／JPG／WebP）。",
+  "pageErrors": [],
+  "externalRequests": []
+}</pre>
+        <p class="note">關鍵觀測值：<strong>must-downscale.png</strong> 2340×2340、<strong>1,006,653 bytes</strong>、「已等比例縮小」（與 <code>specs/std.html</code> STD-IMG-004-02 既有記錄數值一致）；<code>mixedBatch</code> 顯示部分失敗時仍正確標示「1 張達標，1 張未達標或失敗」；<code>pageErrors</code>／<code>externalRequests</code> 均為空陣列。</p>
+        <div class="table-wrap compact" style="margin-top:14px">
+          <table>
+            <thead><tr><th>Case ID</th><th>類別</th><th>關鍵觀測值</th><th>結果</th></tr></thead>
+            <tbody>
+              <tr class="case-row"><td><a href="std.html#std-img-004">STD-IMG-004-01</a></td><td>正常</td><td>small-transparent.png：279 B、PNG、64×64、「原檔已達標，未重新編碼」</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#std-img-004">STD-IMG-004-02</a></td><td>邊界</td><td>must-downscale.png：2340×2340、1,006,653 B、「已等比例縮小」</td><td><span class="status pass">pass</span></td></tr>
+              <tr class="case-row"><td><a href="std.html#std-img-004">STD-IMG-004-03</a></td><td>錯誤／例外</td><td>mixedBatch 失敗列：「1 MB 目標：失敗・瀏覽器無法產生指定格式的圖片。」，正確標示失敗不假稱達標</td><td><span class="status pass">pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════ STD 案例覆蓋表 ═══════ -->
+    <section id="coverage">
+      <div class="section-heading">
+        <div><p class="eyebrow">Section 5</p><h2>STD 案例覆蓋總覽</h2></div>
+      </div>
+
+      <div class="callout" style="margin-bottom:20px">
+        <strong>覆蓋說明</strong>
+本次執行的 12 支腳本中，9 支 STD 案例腳本以顯式 Case ID 直接追蹤 <strong>42 個</strong>自動化案例，全部 pass（含事後補跑的 <code>image-under-1mb.browser.mjs</code> 涵蓋的 STD-IMG-004-01/02/03）。另 2 支整合測試腳本（pdfjs-embed、pdf-compress）提供 PDF 工作流程的功能層級驗證，但不以 Case ID 逐案追蹤。
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:24px">
+        <table>
+          <thead><tr><th>Case ID</th><th>STD 分組</th><th>自動化狀態</th><th>本次追蹤腳本</th><th>本次結果</th></tr></thead>
+          <tbody>
+            <tr class="case-row"><td>STD-COM-001-01</td><td>跨工作區切換</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-COM-001-02</td><td>跨工作區切換</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-COM-001-03</td><td>跨工作區切換</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-COM-002-01</td><td>跨工作區操作</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-COM-002-02</td><td>跨工作區操作</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-COM-002-03</td><td>跨工作區操作</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-ERR-COM-001-01</td><td>錯誤復原</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-ERR-COM-001-02</td><td>錯誤復原</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-ERR-COM-001-03</td><td>錯誤復原</td><td><span class="auto-badge done">已自動化</span></td><td>std-com</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-001-01</td><td>圖片格式轉換</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-convert</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-001-02</td><td>圖片格式轉換</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-convert</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-001-03</td><td>圖片格式轉換</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-convert</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-002-01</td><td>圖片尺寸調整</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-resize</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-002-02</td><td>圖片尺寸調整</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-resize</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-002-03</td><td>圖片尺寸調整</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-resize</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-003-01</td><td>圖片輸出下載</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-output</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-003-02</td><td>圖片輸出下載</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-output</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-003-03</td><td>圖片輸出下載</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-output</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td><a href="#s-image-under-1mb">STD-IMG-004-01</a></td><td>圖片壓縮至 1 MiB</td><td><span class="auto-badge done">已自動化</span></td><td>image-under-1mb（補跑 17:30）</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td><a href="#s-image-under-1mb">STD-IMG-004-02</a></td><td>圖片壓縮至 1 MiB</td><td><span class="auto-badge done">已自動化</span></td><td>image-under-1mb（補跑 17:30）</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td><a href="#s-image-under-1mb">STD-IMG-004-03</a></td><td>圖片壓縮至 1 MiB</td><td><span class="auto-badge done">已自動化</span></td><td>image-under-1mb（補跑 17:30）</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-005-01</td><td>圖片轉 PDF</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-to-pdf</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-005-02</td><td>圖片轉 PDF</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-to-pdf</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-IMG-005-03</td><td>圖片轉 PDF</td><td><span class="auto-badge done">已自動化</span></td><td>std-img-to-pdf</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-001-01</td><td>PDF 合併</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-001-02</td><td>PDF 合併</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-001-03</td><td>PDF 合併</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-002-01</td><td>PDF 頁碼選取</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-002-02</td><td>PDF 頁碼選取</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-002-03</td><td>PDF 頁碼選取</td><td><span class="auto-badge done">已自動化</span></td><td>std-pdf-split-err</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-003-01</td><td>PDF 轉圖片</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-003-02</td><td>PDF 轉圖片</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-003-03</td><td>PDF 轉圖片</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-004-01</td><td>PDF 壓縮（掃描品質）</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-004-02</td><td>PDF 壓縮（掃描品質）</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-004-03</td><td>PDF 壓縮（掃描品質）</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-005-01</td><td>PDF 壓縮 UI</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-005-02</td><td>PDF 壓縮 UI</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-PDF-005-03</td><td>PDF 壓縮 UI</td><td><span class="auto-badge done">已自動化</span></td><td>pdf-compress（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-MD-001-01</td><td>Markdown 載入存檔</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-001-02</td><td>Markdown 載入存檔</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-001-03</td><td>Markdown 載入存檔</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-002-01</td><td>Markdown 預覽</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-002-02</td><td>Markdown 預覽</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-002-03</td><td>Markdown 預覽</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-003-01</td><td>Markdown 匯出 HTML</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-003-02</td><td>Markdown 匯出 HTML</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-003-03</td><td>Markdown 匯出 HTML</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-004-01</td><td>Markdown 列印 PDF</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-004-02</td><td>Markdown 列印 PDF</td><td><span class="auto-badge done">已自動化</span></td><td>std-md</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-MD-004-03</td><td>Markdown 列印 PDF</td><td><span class="auto-badge manual">僅人工</span></td><td colspan="2">本次未執行，屬跨瀏覽器人工案例，不適合自動化</td></tr>
+            <tr class="case-row"><td>STD-NFR-PRIV-001-01</td><td>隱私</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-PRIV-001-02</td><td>隱私</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-PRIV-001-03</td><td>隱私</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-OFF-001-01</td><td>離線可用性</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-OFF-001-02</td><td>離線可用性</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-OFF-001-03</td><td>離線可用性</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-SEC-001-01</td><td>資訊安全</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-SEC-001-02</td><td>資訊安全</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-SEC-001-03</td><td>資訊安全</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-PERF-001-01</td><td>效能</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-PERF-001-02</td><td>效能</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-PERF-001-03</td><td>效能</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-COMP-001-01</td><td>相容性</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-COMP-001-02</td><td>相容性</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-COMP-001-03</td><td>相容性</td><td><span class="auto-badge manual">僅人工</span></td><td colspan="2">本次未執行，屬跨瀏覽器人工案例，不適合自動化</td></tr>
+            <tr class="case-row"><td>STD-NFR-MAINT-001-01</td><td>可維護性</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-MAINT-001-02</td><td>可維護性</td><td><span class="auto-badge done">已自動化</span></td><td>std-nfr</td><td><span class="status pass">pass</span></td></tr>
+            <tr class="case-row"><td>STD-NFR-MAINT-001-03</td><td>可維護性</td><td><span class="auto-badge done">已自動化</span></td><td>pdfjs-embed（整合）</td><td><span class="status integration">功能驗證</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid three">
+        <div class="card">
+          <div class="card-head"><h3>Case ID 直接追蹤</h3><span class="status pass">42 PASS</span></div>
+          <p>9 支 std-xxx 腳本（含事後補跑的 image-under-1mb）以顯式 Case ID 逐案追蹤，42 個案例均回報 <code>'status': 'pass'</code>，0 個失敗。</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>整合測試功能驗證</h3><span class="status integration">27 功能驗證</span></div>
+          <p>pdfjs-embed（exit 0）與 pdf-compress（exit 0）為整合測試，對應 27 個 STD 自動化案例的功能驗證意圖，但不以 Case ID 為單位個別追蹤。</p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>未執行案例</h3><span class="status manual">2 未執行</span></div>
+          <ul>
+            <li><strong>人工案例（2）：</strong>STD-MD-004-03、STD-NFR-COMP-001-03，本來就不適合自動化，本次未執行。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout warn" style="margin-top:20px">
+        <strong>重要限制說明</strong>
+        本表中「整合測試功能驗證」欄位的 27 個案例是根據 pdfjs-embed 與 pdf-compress 腳本的功能輸出內容，推斷其對應哪些 STD 分組，並非由腳本以顯式 Case ID 個別確認。若需要個別 Case ID 層級的逐案追蹤，需另外在這兩支腳本中加入顯式 case 鍵。
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Document Tools · Software Test Report · STR-2026-07-29 · 快照文件，僅代表 2026-07-29 當次執行結果</p>
+    <p>SHA-256: <code>36b40fd69aaa72665f0d5b927b962c2d690d64a5bb9bbf7ac6a9ca708435c9af</code></p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; font-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Document Tools 產品需求文件，定義產品願景、使用者、功能範圍、限制與追溯關係。">
+  <title>PRD｜Document Tools 產品需求文件</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f3ee;
+      --surface: #fffdf9;
+      --surface-strong: #ffffff;
+      --ink: #172033;
+      --muted: #5d6778;
+      --line: #d8d7d2;
+      --brand: #2457a7;
+      --brand-soft: #eaf1ff;
+      --accent: #8a4b16;
+      --accent-soft: #fff1df;
+      --success: #22643d;
+      --success-soft: #e8f6ed;
+      --removed: #93443e;
+      --removed-soft: #fae9e7;
+      --shadow: 0 16px 38px rgba(24, 34, 52, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      font-size: 16px;
+      line-height: 1.68;
+    }
+    a { color: var(--brand); text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    code {
+      padding: 0.12rem 0.38rem;
+      background: #edf0f5;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9em;
+    }
+    .doc-nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 60px;
+      padding: 10px max(20px, calc((100vw - 1120px) / 2));
+      background: rgba(255, 253, 249, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .doc-brand { font-weight: 850; letter-spacing: -0.02em; }
+    .doc-links { display: flex; gap: 8px; }
+    .doc-links a {
+      padding: 7px 12px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .doc-links a[aria-current="page"] { color: #fff; background: var(--brand); }
+    .doc-links a:not([aria-current="page"]):hover { background: var(--brand-soft); }
+    .page {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 58px 0 88px;
+    }
+    .hero {
+      display: grid;
+      gap: 22px;
+      padding: clamp(28px, 5vw, 58px);
+      color: #fff;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(255,255,255,.19), transparent 26%),
+        linear-gradient(135deg, #173a72, #2457a7 58%, #537dbe);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+    }
+    .eyebrow {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 850;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 800px;
+      margin: 0;
+      font-size: clamp(2.2rem, 6vw, 3.55rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+    .hero .lead {
+      max-width: 760px;
+      margin: 0;
+      color: rgba(255,255,255,.88);
+      font-size: 1.08rem;
+    }
+    .meta-row, .chip-row, .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .meta-row span {
+      padding: 5px 10px;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+    .section-nav {
+      display: flex;
+      gap: 8px;
+      margin: 22px 0 0;
+      padding: 10px;
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(24,34,52,.05);
+    }
+    .section-nav a {
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 750;
+    }
+    .section-nav a:hover { background: var(--brand-soft); }
+    section { scroll-margin-top: 82px; margin-top: 58px; }
+    .section-heading { max-width: 760px; margin-bottom: 22px; }
+    h2 {
+      margin: 0 0 9px;
+      font-size: clamp(1.55rem, 4vw, 2.2rem);
+      line-height: 1.22;
+      letter-spacing: -0.03em;
+    }
+    h3 { margin: 0; font-size: 1.06rem; line-height: 1.35; }
+    p { margin: 0.62em 0; }
+    .muted { color: var(--muted); }
+    .stats, .cards, .roles, .jobs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .stat, .role, .job, .requirement, .notice, .decision {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(24,34,52,.045);
+    }
+    .stat { padding: 20px; }
+    .stat strong { display: block; color: var(--brand); font-size: 1.8rem; }
+    .stat span { color: var(--muted); font-size: 0.9rem; }
+    .role, .job { padding: 20px; }
+    .role p, .job p { color: var(--muted); }
+    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .requirement { padding: 20px; scroll-margin-top: 82px; }
+    .requirement-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .req-id {
+      display: inline-block;
+      margin-bottom: 6px;
+      color: var(--brand);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.76rem;
+      font-weight: 850;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+    .badge.done { color: var(--success); background: var(--success-soft); }
+    .badge.pending { color: var(--accent); background: var(--accent-soft); }
+    .badge.removed { color: var(--removed); background: var(--removed-soft); }
+    .requirement p { color: var(--muted); }
+    .link-row { margin-top: 14px; }
+    .link-row a {
+      padding: 5px 8px;
+      background: var(--brand-soft);
+      border-radius: 7px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 750;
+    }
+    .notice, .decision { padding: 22px; }
+    .notice { border-left: 5px solid var(--accent); }
+    .decision { border-left: 5px solid var(--brand); }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .flow a {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 86px;
+      padding: 14px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 800;
+    }
+    .flow a:not(:last-child)::after {
+      position: absolute;
+      right: -10px;
+      content: "→";
+      color: var(--brand);
+      z-index: 2;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(24,34,52,.045);
+    }
+    table { width: 100%; min-width: 850px; border-collapse: collapse; }
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.86rem;
+    }
+    th { color: var(--muted); background: #f3f5f8; font-size: 0.78rem; }
+    tbody tr:last-child td { border-bottom: 0; }
+    .compact-list { margin: 10px 0 0; padding-left: 1.25rem; }
+    .compact-list li + li { margin-top: 7px; }
+    footer {
+      margin-top: 70px;
+      padding-top: 20px;
+      color: var(--muted);
+      border-top: 1px solid var(--line);
+      font-size: 0.85rem;
+    }
+    @media (max-width: 820px) {
+      .stats, .roles, .jobs, .cards { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr 1fr; }
+      .flow a::after { display: none; }
+    }
+    @media (max-width: 640px) {
+      body { font-size: 15px; }
+      .doc-nav { align-items: flex-start; flex-direction: column; gap: 6px; padding: 9px 16px; }
+      .doc-links { width: 100%; overflow-x: auto; padding-bottom: 2px; }
+      .page { width: min(100% - 24px, 1120px); padding-top: 22px; }
+      .hero { padding: 26px 20px; border-radius: 18px; }
+      .section-nav { position: sticky; top: 92px; z-index: 10; }
+      section { scroll-margin-top: 154px; margin-top: 42px; }
+      .requirement { scroll-margin-top: 154px; padding: 17px; }
+      .requirement-head { align-items: flex-start; flex-direction: column; }
+      .flow { grid-template-columns: 1fr; }
+      table { min-width: 720px; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="doc-nav" aria-label="規格文件導覽">
+    <span class="doc-brand">Document Tools 規格中心</span>
+    <div class="doc-links">
+      <a href="prd.html" aria-current="page">PRD 產品需求</a>
+      <a href="srs.html">SRS 系統需求</a>
+      <a href="sdd.html">SDD 技術設計</a>
+    </div>
+  </nav>
+
+  <main class="page">
+    <header class="hero">
+      <p class="eyebrow">Product Requirements Document</p>
+      <h1>Document Tools<br>產品需求文件</h1>
+      <p class="lead">定義一個可直接雙擊、完全離線、也能放上 GitHub Pages 的圖片、PDF 與 Markdown 單檔工具箱，以及每項產品價值如何追溯至系統需求、技術設計與測試證據。</p>
+      <div class="meta-row" aria-label="文件資訊">
+        <span>文件 ID：PRD-DOC-001</span>
+        <span>版本：1.0</span>
+        <span>日期：2026-07-29</span>
+        <span>狀態：現行基準</span>
+      </div>
+    </header>
+
+    <nav class="section-nav" aria-label="本頁章節">
+      <a href="#vision">願景</a>
+      <a href="#roles">使用者</a>
+      <a href="#jobs">使用情境</a>
+      <a href="#scope">功能範圍</a>
+      <a href="#quality">非功能目標</a>
+      <a href="#out-of-scope">非範圍</a>
+      <a href="#limits">限制</a>
+      <a href="#acceptance">產品驗收</a>
+      <a href="#traceability">追溯矩陣</a>
+    </nav>
+
+    <section id="vision">
+      <div class="section-heading">
+        <p class="eyebrow">01 · Product vision</p>
+        <h2>檔案留在自己手上，常用處理不必送上雲端</h2>
+        <p class="muted">產品的核心不是功能數量，而是以單一檔案提供可理解、可驗證且不依賴服務端的文件處理流程。</p>
+      </div>
+      <div class="stats">
+        <article class="stat"><strong>1</strong><span>個可交付的離線 HTML</span></article>
+        <article class="stat"><strong>3</strong><span>個工作區：圖片、PDF、Markdown</span></article>
+        <article class="stat"><strong>0</strong><span>個執行時外部網路請求</span></article>
+      </div>
+      <div class="flow" aria-label="規格追溯流程">
+        <a href="prd.html#scope">PRD<br>價值與範圍</a>
+        <a href="srs.html#requirements">SRS<br>可測行為</a>
+        <a href="sdd.html#architecture">SDD<br>元件與流程</a>
+        <a href="sdd.html#verification">TEST<br>驗證證據</a>
+      </div>
+    </section>
+
+    <section id="roles">
+      <div class="section-heading">
+        <p class="eyebrow">02 · Target users</p>
+        <h2>目標使用者</h2>
+      </div>
+      <div class="roles">
+        <article class="role">
+          <h3>重視隱私的一般使用者</h3>
+          <p>希望處理證件、掃描文件或內部圖片，又不願把檔案上傳未知服務。</p>
+        </article>
+        <article class="role">
+          <h3>辦公與內容工作者</h3>
+          <p>需要快速轉檔、整理 PDF 頁面、壓縮素材與編輯 Markdown，不想安裝完整桌面套件。</p>
+        </article>
+        <article class="role">
+          <h3>受限網路與靜態部署使用者</h3>
+          <p>需要在斷網環境直接使用，或只擁有 GitHub Pages 等靜態網站空間。</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="jobs">
+      <div class="section-heading">
+        <p class="eyebrow">03 · Jobs to be done</p>
+        <h2>主要使用情境</h2>
+      </div>
+      <div class="jobs">
+        <article class="job"><h3>準備圖片</h3><p>轉換 PNG／JPG／WebP、調整尺寸與品質、批次下載，或壓到 1 MiB 以下。</p></article>
+        <article class="job"><h3>整理 PDF</h3><p>合併、拆分、轉成圖片，或在理解資訊損失後做圖片化壓縮。</p></article>
+        <article class="job"><h3>編寫文件</h3><p>載入與編輯 Markdown，安全預覽、匯出 HTML，或用瀏覽器列印成 PDF。</p></article>
+      </div>
+    </section>
+
+    <section id="scope">
+      <div class="section-heading">
+        <p class="eyebrow">04 · In scope</p>
+        <h2>目前功能範圍</h2>
+        <p class="muted">以下 ID 是穩定追溯鍵。章節調整不得改號；每張卡片可前往對應 SRS 與 SDD。</p>
+      </div>
+
+      <h3>共通體驗</h3>
+      <div class="cards">
+        <article class="requirement" id="prd-fr-com-001">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-COM-001</span><h3>三工作區與 Hash 導覽</h3></div><span class="badge done">已完成</span></div>
+          <p>使用者可在圖片、PDF、Markdown 工作區之間切換，不需重新載入頁面；網址 Hash 可直接定位工作區。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-com-001">SRS-FR-COM-001</a><a href="sdd.html#sdd-cmp-shell-001">SDD-CMP-SHELL-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-com-002">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-COM-002</span><h3>清除、狀態與安全下載</h3></div><span class="badge done">已完成</span></div>
+          <p>每個工作區有可理解的狀態訊息；清除只影響目前工作區並釋放暫存；下載建立新檔，不覆寫來源。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-com-002">SRS-FR-COM-002</a><a href="sdd.html#sdd-cmp-resource-001">SDD-CMP-RESOURCE-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-com-003">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-COM-003</span><h3>錯誤隔離與禁止假成功</h3></div><span class="badge done">已完成</span></div>
+          <p>損壞、錯誤格式、加密、超界、部分失敗或記憶體問題必須顯示明確原因；不得提供不完整下載，也不得破壞其他有效項目。</p>
+          <div class="link-row"><a href="srs.html#srs-err-com-001">SRS-ERR-COM-001</a><a href="sdd.html#sdd-flw-error-001">SDD-FLW-ERROR-001</a></div>
+        </article>
+      </div>
+
+      <h3 style="margin-top:32px">圖片工具</h3>
+      <div class="cards">
+        <article class="requirement" id="prd-fr-img-001">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-IMG-001</span><h3>PNG／JPG／WebP 格式轉換</h3></div><span class="badge done">已完成</span></div>
+          <p>輸出必須是真正重新編碼的 PNG、JPG／JPEG 或 WebP，而不是只改副檔名；BMP 不在支援範圍。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-img-001">SRS-FR-IMG-001</a><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-img-002">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-IMG-002</span><h3>尺寸、品質與一般壓縮</h3></div><span class="badge done">已完成</span></div>
+          <p>使用者可調整尺寸、維持比例、控制有損品質及 JPG 背景色，完成一般圖片壓縮與轉換。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-img-002">SRS-FR-IMG-002</a><a href="sdd.html#sdd-cmp-image-pipeline-001">SDD-CMP-IMAGE-PIPELINE-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-img-003">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-IMG-003</span><h3>單張與批次 ZIP</h3></div><span class="badge done">已完成</span></div>
+          <p>單張可直接下載；多張可依清單順序打包 ZIP。個別失敗不得阻止其他成功項目。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-img-003">SRS-FR-IMG-003</a><a href="sdd.html#sdd-cmp-image-output-001">SDD-CMP-IMAGE-OUTPUT-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-img-004">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-IMG-004</span><h3>自動壓縮至 1 MiB</h3></div><span class="badge done">已完成</span></div>
+          <p>實際上限為 1,048,576 bytes。原檔達標則保留；超標先維持原尺寸調整格式與品質，必要時才等比例縮小，逐張揭露是否達標。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-img-004">SRS-FR-IMG-004</a><a href="sdd.html#sdd-cmp-image-target-001">SDD-CMP-IMAGE-TARGET-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-img-005">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-IMG-005</span><h3>圖片排序轉 PDF</h3></div><span class="badge done">已完成</span></div>
+          <p>多張圖片可排序，依 A4、Letter 或圖片尺寸及方向、邊界、符合／填滿方式建立 PDF。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-img-005">SRS-FR-IMG-005</a><a href="sdd.html#sdd-cmp-image-pdf-001">SDD-CMP-IMAGE-PDF-001</a></div>
+        </article>
+      </div>
+
+      <h3 style="margin-top:32px">PDF 頁面工具</h3>
+      <div class="cards">
+        <article class="requirement" id="prd-fr-pdf-001">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-PDF-001</span><h3>兩檔以上排序合併</h3></div><span class="badge done">已完成</span></div>
+          <p>只接受可解析且未加密的 PDF；至少兩個檔案才能合併，輸出頁序必須符合畫面順序。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-pdf-001">SRS-FR-PDF-001</a><a href="sdd.html#sdd-cmp-pdf-merge-001">SDD-CMP-PDF-MERGE-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-pdf-002">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-PDF-002</span><h3>頁碼驗證與拆分</h3></div><span class="badge done">已完成</span></div>
+          <p>頁碼格式、反向範圍與頁數上限立即驗證；支援選頁合成、逐頁分檔及多群組 ZIP。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-pdf-002">SRS-FR-PDF-002</a><a href="sdd.html#sdd-cmp-pdf-split-001">SDD-CMP-PDF-SPLIT-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-pdf-003">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-PDF-003</span><h3>PDF 轉 JPG／PNG</h3></div><span class="badge done">已完成</span></div>
+          <p>可選來源、頁碼、1×～3× 倍率與 JPG 品質；保留頁面旋轉，JPG 使用白底；單頁直接下載，多頁補零命名並打包 ZIP。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-pdf-003">SRS-FR-PDF-003</a><a href="sdd.html#sdd-cmp-pdf-image-output-001">SDD-CMP-PDF-IMAGE-OUTPUT-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-pdf-004">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-PDF-004</span><h3>PDF 圖片化壓縮</h3></div><span class="badge done">已完成</span></div>
+          <p>提供清晰、平衡、較小三種預設，逐頁轉成白底 JPG，再依來源頁面尺寸、方向與順序重建 PDF。此有損流程不保證一定變小。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-pdf-004">SRS-FR-PDF-004</a><a href="sdd.html#sdd-cmp-pdf-compress-001">SDD-CMP-PDF-COMPRESS-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-pdf-005">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-PDF-005</span><h3>圖片化確認與結果揭露</h3></div><span class="badge done">已完成</span></div>
+          <p>執行前常駐說明文字、連結、表單、註解、附件、書籤、簽章與無障礙結構不保留，並要求確認已保留原檔；結果顯示大小、比例、頁數與「輸出未縮小」。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-pdf-005">SRS-FR-PDF-005</a><a href="sdd.html#sdd-cmp-pdf-compress-ui-001">SDD-CMP-PDF-COMPRESS-UI-001</a></div>
+        </article>
+      </div>
+
+      <h3 style="margin-top:32px">Markdown 工具</h3>
+      <div class="cards">
+        <article class="requirement" id="prd-fr-md-001">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-MD-001</span><h3>載入、編輯與儲存</h3></div><span class="badge done">已完成</span></div>
+          <p>使用者可載入 Markdown、在頁面內編輯並下載原始 Markdown 新檔。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-md-001">SRS-FR-MD-001</a><a href="sdd.html#sdd-cmp-markdown-001">SDD-CMP-MARKDOWN-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-md-002">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-MD-002</span><h3>安全即時預覽</h3></div><span class="badge done">已完成</span></div>
+          <p>Markdown 轉為 HTML 後必須安全清理；script、事件屬性、危險 URL 與會自動載入遠端資源的內容不得執行。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-md-002">SRS-FR-MD-002</a><a href="sdd.html#sdd-sec-markdown-001">SDD-SEC-MARKDOWN-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-md-003">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-MD-003</span><h3>匯出獨立 HTML</h3></div><span class="badge done">已完成</span></div>
+          <p>使用者可下載包含安全清理後內容及必要樣式的獨立 HTML。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-md-003">SRS-FR-MD-003</a><a href="sdd.html#sdd-cmp-markdown-export-001">SDD-CMP-MARKDOWN-EXPORT-001</a></div>
+        </article>
+        <article class="requirement" id="prd-fr-md-004">
+          <div class="requirement-head"><div><span class="req-id">PRD-FR-MD-004</span><h3>瀏覽器列印／另存 PDF</h3></div><span class="badge done">已完成</span></div>
+          <p>使用瀏覽器原生列印流程輸出或另存 PDF；儲存位置與列印選項由瀏覽器控制。</p>
+          <div class="link-row"><a href="srs.html#srs-fr-md-004">SRS-FR-MD-004</a><a href="sdd.html#sdd-flw-markdown-print-001">SDD-FLW-MARKDOWN-PRINT-001</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="quality">
+      <div class="section-heading">
+        <p class="eyebrow">05 · Quality goals</p>
+        <h2>非功能目標</h2>
+      </div>
+      <div class="cards">
+        <article class="requirement" id="prd-nfr-priv-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-PRIV-001</span><h3>本機處理、零上傳</h3></div><span class="badge done">已完成</span></div><p>檔案只在分頁記憶體中處理，不使用後端、API、遙測或廣告。</p><div class="link-row"><a href="srs.html#srs-nfr-priv-001">SRS-NFR-PRIV-001</a><a href="sdd.html#sdd-sec-local-001">SDD-SEC-LOCAL-001</a></div></article>
+        <article class="requirement" id="prd-nfr-off-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-OFF-001</span><h3>單檔離線與 GitHub Pages</h3></div><span class="badge done">已完成</span></div><p>必要資源固定版本並內嵌，可直接以 <code>file://</code> 開啟，也不依賴網站根路徑。</p><div class="link-row"><a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a><a href="sdd.html#sdd-dep-single-html-001">SDD-DEP-SINGLE-HTML-001</a></div></article>
+        <article class="requirement" id="prd-nfr-sec-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-SEC-001</span><h3>CSP 與輸入／輸出安全</h3></div><span class="badge done">已完成</span></div><p>以最小權限 CSP 阻止連線與外部資源，並驗證檔案內容、輸出 MIME 與 Markdown 安全。</p><div class="link-row"><a href="srs.html#srs-nfr-sec-001">SRS-NFR-SEC-001</a><a href="sdd.html#sdd-sec-csp-001">SDD-SEC-CSP-001</a></div></article>
+        <article class="requirement" id="prd-nfr-perf-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-PERF-001</span><h3>逐項處理與資源釋放</h3></div><span class="badge done">已完成</span></div><p>大型 PDF 逐頁處理並顯示進度；完成、失敗、取消、清除或離開時釋放 Canvas、Blob URL、文件與 Worker。</p><div class="link-row"><a href="srs.html#srs-nfr-perf-001">SRS-NFR-PERF-001</a><a href="sdd.html#sdd-flw-pdf-lifecycle-001">SDD-FLW-PDF-LIFECYCLE-001</a></div></article>
+        <article class="requirement" id="prd-nfr-comp-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-COMP-001</span><h3>響應式與瀏覽器相容</h3></div><span class="badge pending">部分待驗證</span></div><p>頁面目標為桌面與手機可操作。現有證據只確認 Chrome 桌面功能；手機響應式及其他瀏覽器仍待驗證。</p><div class="link-row"><a href="srs.html#srs-nfr-comp-001">SRS-NFR-COMP-001</a><a href="sdd.html#sdd-dep-browser-001">SDD-DEP-BROWSER-001</a></div></article>
+        <article class="requirement" id="prd-nfr-maint-001"><div class="requirement-head"><div><span class="req-id">PRD-NFR-MAINT-001</span><h3>固定版本與可重現建置</h3></div><span class="badge done">已完成</span></div><p>依賴版本鎖定，單檔建置可重現；AI 修改先提案、留下紀錄且不得清除歷史。</p><div class="link-row"><a href="srs.html#srs-nfr-maint-001">SRS-NFR-MAINT-001</a><a href="sdd.html#sdd-dep-build-001">SDD-DEP-BUILD-001</a></div></article>
+      </div>
+    </section>
+
+    <section id="out-of-scope">
+      <div class="section-heading">
+        <p class="eyebrow">06 · Out of scope</p>
+        <h2>未核准、未排程與已移除</h2>
+        <p class="muted">這些項目可能出現在歷史討論中，但不是目前交付範圍。</p>
+      </div>
+      <div class="cards">
+        <article class="requirement" id="prd-oos-001"><div class="requirement-head"><div><span class="req-id">PRD-OOS-001</span><h3>OCR</h3></div><span class="badge pending">未核准／未排程</span></div><p>未加入 Tesseract、OCR WASM 或語言模型。</p></article>
+        <article class="requirement" id="prd-oos-002"><div class="requirement-head"><div><span class="req-id">PRD-OOS-002</span><h3>PDF 文字擷取</h3></div><span class="badge pending">未核准／未排程</span></div><p>PDF.js 目前只用於頁面渲染，不輸出 Markdown 或文字文件。</p></article>
+        <article class="requirement" id="prd-oos-003"><div class="requirement-head"><div><span class="req-id">PRD-OOS-003</span><h3>PDF 頁面縮圖</h3></div><span class="badge pending">未核准／未排程</span></div><p>PDF 清單只顯示檔名、頁數與大小。</p></article>
+        <article class="requirement" id="prd-oos-004"><div class="requirement-head"><div><span class="req-id">PRD-OOS-004</span><h3>PDF 加密／解密</h3></div><span class="badge pending">未核准／未排程</span></div><p>現行 pdf-lib 無法完成所需加密流程；受密碼保護 PDF 會被拒絕。</p></article>
+        <article class="requirement" id="prd-oos-005"><div class="requirement-head"><div><span class="req-id">PRD-OOS-005</span><h3>Service Worker／PWA</h3></div><span class="badge pending">未核准／未排程</span></div><p>目前以單一 HTML 和 GitHub Pages 靜態部署為目標。</p></article>
+        <article class="requirement" id="prd-oos-006"><div class="requirement-head"><div><span class="req-id">PRD-OOS-006</span><h3>PDF Metadata</h3></div><span class="badge removed">已移除</span></div><p>早期曾實作，但已由 <code>simplify-pdf-tools</code> 核准決策移除。</p></article>
+        <article class="requirement" id="prd-oos-007"><div class="requirement-head"><div><span class="req-id">PRD-OOS-007</span><h3>BMP</h3></div><span class="badge removed">已取消</span></div><p>圖片輸入與輸出只支援 PNG、JPG／JPEG、WebP。</p></article>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="section-heading"><p class="eyebrow">07 · Constraints</p><h2>已知限制與產品風險</h2></div>
+      <div class="notice">
+        <ul class="compact-list">
+          <li>可處理的檔案大小、圖片解析度與 PDF 頁數受瀏覽器及裝置記憶體限制，產品不承諾固定上限。</li>
+          <li>PDF 轉圖片與圖片化壓縮會失去可選文字、向量與互動結構；圖片化壓縮也不保證檔案變小。</li>
+          <li>多頁 ZIP 在打包前保留頁面 Blob；jsPDF 在輸出前保留嵌入圖片資料，因此逐頁 Canvas 清理不等於固定低記憶體。</li>
+          <li>Markdown 轉 PDF 依賴瀏覽器原生列印；不同瀏覽器的儲存介面與分頁結果可能不同。</li>
+          <li>現有自動瀏覽器證據集中於 Chrome 桌面 <code>file://</code>；不將其他環境誤標為已驗證。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="acceptance">
+      <div class="section-heading"><p class="eyebrow">08 · Product acceptance</p><h2>產品層驗收</h2></div>
+      <div class="decision">
+        <ol class="compact-list">
+          <li>單一 HTML 可直接開啟，三工作區可切換；斷網操作時外部 HTTP／HTTPS 請求為 0。</li>
+          <li>圖片輸出 MIME 正確；只有不超過 1,048,576 bytes 才宣稱達標，批次局部失敗不阻斷其他項目。</li>
+          <li>PDF 合併至少兩檔且頁序正確；拆分的非法、反向與越界頁碼立即被拒絕。</li>
+          <li>PDF 轉圖正確處理頁碼、旋轉、白底、命名、ZIP 與逐頁資源清理。</li>
+          <li>PDF 圖片化壓縮必須先確認；三預設、頁面尺寸／順序、資訊損失、未縮小與錯誤提示一致。</li>
+          <li>Markdown 危險內容不執行，預覽與匯出不會自行連線載入外部資源。</li>
+          <li>完成、錯誤、取消與清除後不保留不必要的 Worker、Canvas、PDF 文件或 Blob URL。</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="traceability">
+      <div class="section-heading">
+        <p class="eyebrow">09 · Traceability</p>
+        <h2>PRD → SRS → SDD → TEST 追溯矩陣</h2>
+        <p class="muted">此處列產品需求的下游入口；測試證據的環境與狀態詳見 SDD 驗證章節。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>PRD</th><th>SRS</th><th>SDD</th><th>TEST</th><th>狀態</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#prd-fr-com-001">PRD-FR-COM-001</a></td><td><a href="srs.html#srs-fr-com-001">SRS-FR-COM-001</a></td><td><a href="sdd.html#sdd-cmp-shell-001">Shell／Nav</a></td><td>TEST-SHELL-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-com-002">PRD-FR-COM-002</a></td><td><a href="srs.html#srs-fr-com-002">SRS-FR-COM-002</a></td><td><a href="sdd.html#sdd-cmp-resource-001">Resource</a></td><td>TEST-RESOURCE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-com-003">PRD-FR-COM-003</a></td><td><a href="srs.html#srs-err-com-001">SRS-ERR-COM-001</a></td><td><a href="sdd.html#sdd-flw-error-001">Error flow</a></td><td>TEST-ERROR-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-img-001">PRD-FR-IMG-001</a></td><td><a href="srs.html#srs-fr-img-001">SRS-FR-IMG-001</a></td><td><a href="sdd.html#sdd-cmp-image-pipeline-001">Image pipeline</a></td><td>TEST-IMG-CONVERT-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-img-002">PRD-FR-IMG-002</a></td><td><a href="srs.html#srs-fr-img-002">SRS-FR-IMG-002</a></td><td><a href="sdd.html#sdd-cmp-image-pipeline-001">Image pipeline</a></td><td>TEST-IMG-CONVERT-002</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-img-003">PRD-FR-IMG-003</a></td><td><a href="srs.html#srs-fr-img-003">SRS-FR-IMG-003</a></td><td><a href="sdd.html#sdd-cmp-image-output-001">Image output</a></td><td>TEST-IMG-BATCH-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-img-004">PRD-FR-IMG-004</a></td><td><a href="srs.html#srs-fr-img-004">SRS-FR-IMG-004</a></td><td><a href="sdd.html#sdd-cmp-image-target-001">1 MiB compressor</a></td><td>TEST-IMG-1MIB-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-img-005">PRD-FR-IMG-005</a></td><td><a href="srs.html#srs-fr-img-005">SRS-FR-IMG-005</a></td><td><a href="sdd.html#sdd-cmp-image-pdf-001">Images to PDF</a></td><td>TEST-IMG-PDF-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-pdf-001">PRD-FR-PDF-001</a></td><td><a href="srs.html#srs-fr-pdf-001">SRS-FR-PDF-001</a></td><td><a href="sdd.html#sdd-cmp-pdf-merge-001">PDF merge</a></td><td>TEST-PDF-MERGE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-pdf-002">PRD-FR-PDF-002</a></td><td><a href="srs.html#srs-fr-pdf-002">SRS-FR-PDF-002</a></td><td><a href="sdd.html#sdd-cmp-pdf-split-001">PDF split</a></td><td>TEST-PDF-SPLIT-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-pdf-003">PRD-FR-PDF-003</a></td><td><a href="srs.html#srs-fr-pdf-003">SRS-FR-PDF-003</a></td><td><a href="sdd.html#sdd-cmp-pdf-image-output-001">PDF images</a></td><td>TEST-PDF-IMAGE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-pdf-004">PRD-FR-PDF-004</a></td><td><a href="srs.html#srs-fr-pdf-004">SRS-FR-PDF-004</a></td><td><a href="sdd.html#sdd-cmp-pdf-compress-001">PDF compress</a></td><td>TEST-PDF-COMP-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-pdf-005">PRD-FR-PDF-005</a></td><td><a href="srs.html#srs-fr-pdf-005">SRS-FR-PDF-005</a></td><td><a href="sdd.html#sdd-cmp-pdf-compress-ui-001">Compress UI</a></td><td>TEST-PDF-COMP-002</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-md-001">PRD-FR-MD-001</a></td><td><a href="srs.html#srs-fr-md-001">SRS-FR-MD-001</a></td><td><a href="sdd.html#sdd-cmp-markdown-001">Markdown</a></td><td>TEST-MD-EDITOR-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-md-002">PRD-FR-MD-002</a></td><td><a href="srs.html#srs-fr-md-002">SRS-FR-MD-002</a></td><td><a href="sdd.html#sdd-sec-markdown-001">Sanitize</a></td><td>TEST-MD-SEC-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-md-003">PRD-FR-MD-003</a></td><td><a href="srs.html#srs-fr-md-003">SRS-FR-MD-003</a></td><td><a href="sdd.html#sdd-cmp-markdown-export-001">Export</a></td><td>TEST-MD-EXPORT-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-fr-md-004">PRD-FR-MD-004</a></td><td><a href="srs.html#srs-fr-md-004">SRS-FR-MD-004</a></td><td><a href="sdd.html#sdd-flw-markdown-print-001">Print</a></td><td>TEST-MD-PRINT-001</td><td>已完成；跨瀏覽器待驗證</td></tr>
+            <tr><td><a href="#prd-nfr-priv-001">PRD-NFR-PRIV-001</a></td><td><a href="srs.html#srs-nfr-priv-001">SRS-NFR-PRIV-001</a></td><td><a href="sdd.html#sdd-sec-local-001">Local only</a></td><td>TEST-OFFLINE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-nfr-off-001">PRD-NFR-OFF-001</a></td><td><a href="srs.html#srs-nfr-off-001">SRS-NFR-OFF-001</a></td><td><a href="sdd.html#sdd-dep-single-html-001">Single HTML</a></td><td>TEST-OFFLINE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-nfr-sec-001">PRD-NFR-SEC-001</a></td><td><a href="srs.html#srs-nfr-sec-001">SRS-NFR-SEC-001</a></td><td><a href="sdd.html#sdd-sec-csp-001">CSP</a></td><td>TEST-SEC-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-nfr-perf-001">PRD-NFR-PERF-001</a></td><td><a href="srs.html#srs-nfr-perf-001">SRS-NFR-PERF-001</a></td><td><a href="sdd.html#sdd-flw-pdf-lifecycle-001">Lifecycle</a></td><td>TEST-RESOURCE-001</td><td>已完成</td></tr>
+            <tr><td><a href="#prd-nfr-comp-001">PRD-NFR-COMP-001</a></td><td><a href="srs.html#srs-nfr-comp-001">SRS-NFR-COMP-001</a></td><td><a href="sdd.html#sdd-dep-browser-001">Browser</a></td><td>TEST-RESPONSIVE-001</td><td>部分待驗證</td></tr>
+            <tr><td><a href="#prd-nfr-maint-001">PRD-NFR-MAINT-001</a></td><td><a href="srs.html#srs-nfr-maint-001">SRS-NFR-MAINT-001</a></td><td><a href="sdd.html#sdd-dep-build-001">Build</a></td><td>TEST-BUILD-001</td><td>已完成</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <p>文件依據：現行 README、append-only 決策紀錄、已完成 SDD、實作與 QA 證據。發生衝突時，以較晚核准決策與現行行為為準。</p>
+      <p><a href="srs.html">下一份：SRS 系統需求規格 →</a></p>
+    </footer>
+  </main>
+</body>
+</html>
