@@ -1355,6 +1355,13 @@ document-tools.html
 ### 上傳 GitHub
 
 - 帳號：`lushinshang`（已透過 `gh auth status` 確認為作用中帳號）
-- Repo 名稱：`pdftools`，公開（public）
-- 啟用 GitHub Pages（static pages）
+- Repo 名稱：`pdftools`，公開（public）：<https://github.com/lushinshang/pdftools>
+- `git init` → 新增 `.gitignore`（排除 `node_modules/`、`.DS_Store`、`.claude/settings.local.json`）→ 首次 commit（112 個檔案）→ `gh repo create --public --source=. --remote=origin` → `git push -u origin main`
+- 啟用 GitHub Pages：`gh api repos/lushinshang/pdftools/pages` 設定 `source.branch=main`、`source.path=/`；狀態確認為 `built`
+- 實際驗證（非只信 API 回應）：`curl` 兩個頁面均回 HTTP 200——
+  - <https://lushinshang.github.io/pdftools/document-tools.html>
+  - <https://lushinshang.github.io/pdftools/specs/std.html>
+
+---
+*（目錄整理與 GitHub 公開上傳完成；repo 網址 <https://github.com/lushinshang/pdftools>，Pages 網址 <https://lushinshang.github.io/pdftools/>。）*
 

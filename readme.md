@@ -128,6 +128,10 @@ document-tools.html#markdown
 
 完成實作後可直接雙擊 `document-tools.html`，或將它放到 GitHub Pages。所有操作都在目前瀏覽器分頁中完成。
 
+- GitHub 儲存庫（公開）：<https://github.com/lushinshang/pdftools>
+- GitHub Pages 線上版：<https://lushinshang.github.io/pdftools/document-tools.html>
+- 規格與測試文件線上版：<https://lushinshang.github.io/pdftools/specs/std.html>（其餘 PRD／SRS／SDD／STP／STR 同目錄）
+
 ## 已知限制
 
 - 瀏覽器記憶體會限制可處理的檔案大小與頁數。
