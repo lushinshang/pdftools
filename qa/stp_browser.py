@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 SPECS_ROOT = PROJECT_ROOT / "specs"
 SCREENSHOT_ROOT = PROJECT_ROOT / "qa/stp"
-DOCUMENT_NAMES = ("prd.html", "srs.html", "sdd.html", "stp.html")
+DOCUMENT_NAMES = ("prd.html", "srs.html", "sdd.html", "stp.html", "std.html", "str.html")
 OFFICIAL_REFERENCE_HOSTS = {
     "www.iso.org",
     "www.nist.gov",
@@ -174,9 +174,9 @@ def exercise_browser(browser, root):
     )
     page.goto((root / "stp.html").resolve().as_uri())
     page.wait_for_load_state("load")
-    if page.locator('nav[aria-label="規格文件"]').count() != 1:
+    if page.locator('nav[aria-label="規格文件導覽"]').count() != 1:
         raise RuntimeError("STP 缺少文件導覽。")
-    if page.locator('.doc-links a[aria-current="page"]').inner_text() != "STP":
+    if page.locator('.doc-links a[aria-current="page"]').inner_text() != "STP 測試計畫":
         raise RuntimeError("STP 目前文件標記錯誤。")
     page.click('a[href="#stp-ai-sec-001"]')
     page.wait_for_url(re.compile(r"stp\.html#stp-ai-sec-001$"))

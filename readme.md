@@ -244,7 +244,15 @@ index.html#markdown
 - `rename-index-doc-links` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-rename-index-doc-links/`；README 規格連結同步更新為歸檔位置。
 - 完成 `polish-docs-tone`：`readme.md` 標題下加入 3 句吸睛簡短介紹；通讀 `readme.md` 與六份規格文件，於 `specs/srs.html` 的 `SRS-FR-COM-001` 修正「分頁」與「工作區」被當同義詞混用之處，統一為「工作區」，並同步修改 `scripts/build-spec-docs.mjs` 對應資料結構避免產生器漂移；其餘文件通讀後文字已通順一致，未做改動。
 - `polish-docs-tone` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-polish-docs-tone/`；README 規格連結同步更新為歸檔位置。
+- 六份規格文件頂端導覽構型統一（已歸檔）：[proposal.md](sdd/archive/2026-07-30-unify-spec-nav-style/proposal.md)、[tasks.md](sdd/archive/2026-07-30-unify-spec-nav-style/tasks.md)
 - 應使用者要求，補充開頭簡介內容：加入具體功能清單（圖片轉換／縮放／1 MB 壓縮、PDF 合併／拆分／轉圖／圖片化壓縮、Markdown 編輯／預覽／匯出）、單一離線檔案的特別之處，以及 GitHub Pages 線上網址。
 - 修正 `specs/prd.html`／`srs.html`／`sdd.html` 文件導覽列缺少 STP／STD／STR 連結的問題：這三份文件在 STP/STD/STR 陸續加入後未回頭補上連結，導致從 PRD/SRS/SDD 頁面無法直接跳到 STP/STD/STR。已在 `prd.html` 與 `scripts/build-spec-docs.mjs`（`srs.html`／`sdd.html` 產生器）補齊六份文件互連；重新產生後全部 14 支 QA 腳本 exit 0，`spec-docs` 追溯與連結數量不變。
 - 應使用者要求盤查全專案隱私資料：`qa/*_browser.py` 裡的 `/Users/` 只是斷言頁面內容不含本機路徑的防護檢查，非洩漏，不動；已內嵌套件授權標頭裡的第三方作者 email 屬開源授權附帶資訊，非使用者隱私，不動；唯一真正洩漏是 `sdd/archive/2026-07-29-rename-index-doc-links/HANDOFF.md`、`HANDOFF_PROMPT.md` 兩份 AI 交接筆記裡寫死的本機使用者名稱與目錄路徑，已改為通用寫法，內容原意不變。
 - 應使用者要求，在開頭簡介後補上一句參考來源說明：本專案功能構想參考自 [jasoncheng7115/jt-doc-tools](https://github.com/jasoncheng7115/jt-doc-tools)，實作為獨立重寫。
+
+### 2026-07-30
+
+- 完成 `unify-spec-nav-style`：使用者發現六份規格文件頂端導覽構型不一致（`prd/srs/sdd` 藍色系全名連結 vs `stp/std/str` 紫色系短碼連結），確認後把 `stp.html`／`std.html`／`str.html` 的 `<nav class="doc-nav">`（aria-label、品牌元素、doc-links 全名連結、六份互連）與對應 CSS 配色統一為 `prd/srs/sdd` 現有風格；範圍刻意排除內文其他視覺元件（如 STP/STD 特有的四態徽章系統，A 組沒有對應設計）。
+- 同步修改 `qa/std_browser.py`、`qa/stp_browser.py` 依賴舊 aria-label／連結文字的既有斷言；過程中發現並修復兩個因新增連結而浮現的既有限制：`DOCUMENT_NAMES` 未涵蓋全部六份文件、手機版導覽因全名連結換行撐高超過既有高度門檻（已改採與 A 組一致的水平捲動）。
+- 全部 14 支 QA 腳本重跑 exit 0；獨立驗收（fresh agent 實際瀏覽器渲染核對）確認 `aria-current` 連結背景色為 `#2457a7`（非原紫色），`prd/srs/sdd` 三檔案未被誤動。
+- `unify-spec-nav-style` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-30-unify-spec-nav-style/`；README 規格連結同步更新為歸檔位置。

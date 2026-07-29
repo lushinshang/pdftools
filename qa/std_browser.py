@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 PROJECT_ROOT = Path(__file__).parent.parent.resolve()
 SPECS_ROOT = PROJECT_ROOT / "specs"
 SCREENSHOT_ROOT = PROJECT_ROOT / "qa/std"
-DOCUMENT_NAMES = ("prd.html", "srs.html", "sdd.html", "stp.html", "std.html")
+DOCUMENT_NAMES = ("prd.html", "srs.html", "sdd.html", "stp.html", "std.html", "str.html")
 REQUIRED_STD_IDS = {
     "control", "case-format", "common-image", "pdf", "markdown", "nfr",
     "ai-cases", "automation", "traceability",
@@ -171,9 +171,9 @@ def exercise_browser(browser, root):
     )
     page.goto((root / "std.html").resolve().as_uri())
     page.wait_for_load_state("load")
-    if page.locator('nav[aria-label="規格文件"]').count() != 1:
+    if page.locator('nav[aria-label="規格文件導覽"]').count() != 1:
         raise RuntimeError("STD 缺少文件導覽。")
-    if page.locator('.doc-links a[aria-current="page"]').inner_text() != "STD":
+    if page.locator('.doc-links a[aria-current="page"]').inner_text() != "STD 測試設計":
         raise RuntimeError("STD 目前文件標記錯誤。")
 
     page.click('a[href="#std-pdf-004"]')

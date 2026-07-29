@@ -1431,3 +1431,36 @@ document-tools.html
 - 派獨立 fresh agent 驗收（驗證不自驗），agent 自行重新執行上述驗證並額外抽查 5 份文件內容、`grep` 確認 `required_terms` 固定字串完整存在、確認 `qa/std_browser.py`／`qa/stp_browser.py` 本身未被改動，結論「全部通過」。
 - 使用者本人確認「歸檔」後，執行：補上 `readme.md`「開發流程」目前規格清單與「## 變更紀錄」條目、本段 `discuss.md` 追加紀錄、移動 `sdd/polish-docs-tone/` 至 `sdd/archive/2026-07-29-polish-docs-tone/`、git commit。push 前另行與使用者確認。
 
+---
+
+## unify-spec-nav-style（2026-07-30）
+
+- **時間**：2026-07-30
+- **短名稱**：`unify-spec-nav-style`
+- **SDD**：`sdd/unify-spec-nav-style/proposal.md`、`tasks.md`
+
+### 1. 緣起
+
+使用者發現六份規格文件（`prd.html`／`srs.html`／`sdd.html`／`stp.html`／`std.html`／`str.html`）頂端導覽視覺構型不一致，追問後確認差異比連結字樣更深：A 組（`prd/srs/sdd`）用 `aria-label="規格文件導覽"`、不可點擊的「Document Tools 規格中心」品牌文字、全名連結、藍色系 `--brand: #2457a7`；B 組（`stp/std/str`）用 `aria-label="規格文件"`、可點擊的「Document Tools · Specs」品牌連結、短碼連結、紫色系 `--primary: #4338ca`。使用者確認方向：全部統一成 A 組風格。
+
+### 2. 範圍界定（提案階段主動限縮）
+
+提案階段主動排除「內文其他視覺元件一併重做」：B 組有 A 組完全沒有的四態徽章系統（`applicable`／`partial`／`conditional`／`critical`，對應測試計畫／測試設計特有的自動化狀態語意），A 組沒有對應設計可以照抄，硬套等於幫這三份文件重新設計一套新視覺，超出「頂端導覽構型不一致」的原始問題範圍。使用者確認此範圍界定後才動手。
+
+### 3. 實作內容
+
+- `stp.html`／`std.html`／`str.html` 的 `<nav class="doc-nav">`：aria-label 改「規格文件導覽」；品牌元素改為不可點擊的 `<span class="doc-brand">`；`doc-links` 改全名連結，六份文件互連補齊。
+- 對應 CSS：`.doc-links a[aria-current="page"]` 背景色從 `var(--primary)` 改為硬編碼 `#2457a7`（A 組藍色數值），hover 從 `#ece9e1` 改為 `#eaf1ff`；**刻意不改** `--primary`／`--ok`／`--warn`／`--danger`／`--na` 這些變數本身，因為它們仍被內文其他元件（卡片、四態徽章、表格）使用，改變數定義會波及範圍外的視覺元件。
+- 同步修改 `qa/std_browser.py`、`qa/stp_browser.py` 依賴舊 aria-label／連結文字的既有斷言。
+
+### 4. 過程中發現並修復的兩個既有限制（因新增連結而浮現，非本案直接目標，屬必要的連帶修正）
+
+- `qa/std_browser.py`／`qa/stp_browser.py` 的 `DOCUMENT_NAMES` 元組原本沒把全部六份文件納入解析清單（`std_browser.py` 缺 `str.html`；`stp_browser.py` 缺 `std.html`、`str.html`），導致新增的正當跨文件連結被誤判「文件不存在」。已補齊。
+- 手機版面（390px）因 6 個全名連結用 `flex-wrap:wrap` 換行，導覽列撐到 222px，超過既有 110px 高度門檻。比對 A 組手機版做法（`.doc-links{width:100%;overflow-x:auto}` 水平捲動不換行）後，把 B 組三份文件的手機媒體查詢對應改成一致做法；順便修正殘留指向舊 `.brand` class 名稱、改名後已失效的媒體查詢規則。
+
+### 5. 驗證
+
+- 全部 14 支 QA 腳本重跑皆 `exit code 0`；`std` 輸出 `traceRows: 23`、`caseRows: 69`、`done: 67`、`pending: 0`、`manual: 2`、`docNavHeight`（手機）83（≤110 門檻內）；`stp` 輸出 `traceRows: 23`、`officialReferenceLinks: 10`，均與改動前一致，無回歸。
+- 派獨立 fresh agent 驗收（驗證不自驗）：以真實瀏覽器渲染核對 `aria-current` 連結 computed background-color 為 `rgb(36, 87, 167)`（即 `#2457a7`，非原紫色）；`git diff` 確認 `prd/srs/sdd` 三檔完全未被誤動，`stp/std/str` 改動集中在 nav 相關區塊；確認 Python 斷言改動屬「配合新設計調整預期值」而非放鬆檢查邏輯。結論「全部通過」，唯一備註是 `std.html`／`str.html` 只做了靜態 diff 比對、沒有各自即時瀏覽器渲染（因三檔 nav 區塊程式碼逐字一致，風險判定為低）。
+- 使用者本人確認「歸檔」後，執行：補上 `readme.md`「開發流程」目前規格清單與「## 變更紀錄」條目、本段 `discuss.md` 追加紀錄、移動 `sdd/unify-spec-nav-style/` 至 `sdd/archive/2026-07-30-unify-spec-nav-style/`、git commit。push 前另行與使用者確認。
+
