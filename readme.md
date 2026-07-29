@@ -1,6 +1,6 @@
 # Document Tools — 單一 HTML 離線文件工具箱
 
-一個檔案，搞定圖片轉檔壓縮、PDF 合併拆分轉圖，還有 Markdown 編輯預覽——全部在瀏覽器裡本機處理，不上傳、不連線、不需安裝。雙擊 `index.html` 就能用，也能直接部署到 GitHub Pages。適合想要簡單可靠、不把檔案交給任何外部服務的人。
+一個 HTML 檔案就能做圖片格式轉換／縮放／壓到 1 MB 以下、PDF 合併／拆分／轉圖／圖片化壓縮，還有 Markdown 編輯、安全預覽與匯出。特別之處：不是網站，是單一離線檔案——不設後端、不連外部服務、不上傳任何檔案，雙擊 `index.html` 就能用，也能直接放上 GitHub Pages。線上體驗：<https://lushinshang.github.io/pdftools/>
 
 > **AI 編輯與維護規範（必須遵守）**
 >
@@ -242,3 +242,4 @@ index.html#markdown
 - `rename-index-doc-links` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-rename-index-doc-links/`；README 規格連結同步更新為歸檔位置。
 - 完成 `polish-docs-tone`：`readme.md` 標題下加入 3 句吸睛簡短介紹；通讀 `readme.md` 與六份規格文件，於 `specs/srs.html` 的 `SRS-FR-COM-001` 修正「分頁」與「工作區」被當同義詞混用之處，統一為「工作區」，並同步修改 `scripts/build-spec-docs.mjs` 對應資料結構避免產生器漂移；其餘文件通讀後文字已通順一致，未做改動。
 - `polish-docs-tone` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-polish-docs-tone/`；README 規格連結同步更新為歸檔位置。
+- 應使用者要求，補充開頭簡介內容：加入具體功能清單（圖片轉換／縮放／1 MB 壓縮、PDF 合併／拆分／轉圖／圖片化壓縮、Markdown 編輯／預覽／匯出）、單一離線檔案的特別之處，以及 GitHub Pages 線上網址。
