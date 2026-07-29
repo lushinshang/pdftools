@@ -1399,3 +1399,9 @@ document-tools.html
 ---
 *（`rename-index-doc-links` 已完成實作，等待使用者驗收；尚未歸檔。）*
 
+### 5. 驗收與歸檔（2026-07-29 後續補記）
+
+- 派出獨立 fresh agent 驗收（第一次因 session 額度耗盡中途中斷，結果不完整，不採信；第二次完整跑完），結論「全部通過」，含最高風險項目「下載內容真實離線回歸測試」：`pageErrors: 0`、上傳圖片功能正常、未重蹈 img-to-png 的坑。唯一備註是下載內容中殘留 2 處 `doc-badge`／`footer-doc-links` 字串，逐一定位確認純屬 `<style>` 區塊裡的 CSS selector 規則文字（例如 `.doc-badge { ... }`），不是被移除的 DOM 元素或屬性殘留，不影響結論。
+- 由於背景 agent 的自動回報不能取代使用者本人確認，另由接手的 session 獨立重跑 3 項關鍵驗證（JS 語法、建置冪等性、下載按鈕真實離線回歸），結果與獨立驗收 agent 一致，確認驗收結論屬實。
+- 使用者本人確認「進入歸檔流程」後，執行：git commit（commit `5cf2193`）、補上 `readme.md`「開發流程」目前規格清單與「## 變更紀錄」條目、本段 `discuss.md` 追加紀錄、移動 `sdd/rename-index-doc-links/` 至 `sdd/archive/2026-07-29-rename-index-doc-links/`。push 前另行與使用者確認。
+
