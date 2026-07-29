@@ -2,6 +2,8 @@
 
 一個 HTML 檔案就能做圖片格式轉換／縮放／壓到 1 MB 以下、PDF 合併／拆分／轉圖／圖片化壓縮，還有 Markdown 編輯、安全預覽與匯出。特別之處：不是網站，是單一離線檔案——不設後端、不連外部服務、不上傳任何檔案，雙擊 `index.html` 就能用，也能直接放上 GitHub Pages。線上體驗：<https://lushinshang.github.io/pdftools/>
 
+> 本專案功能構想參考自 [jasoncheng7115/jt-doc-tools](https://github.com/jasoncheng7115/jt-doc-tools)，實作為獨立重寫。
+
 > **AI 編輯與維護規範（必須遵守）**
 >
 > 1. 動手寫程式前，必須先完成並由使用者確認 `sdd/<短名稱>/proposal.md` 與 `tasks.md`。
@@ -245,3 +247,4 @@ index.html#markdown
 - 應使用者要求，補充開頭簡介內容：加入具體功能清單（圖片轉換／縮放／1 MB 壓縮、PDF 合併／拆分／轉圖／圖片化壓縮、Markdown 編輯／預覽／匯出）、單一離線檔案的特別之處，以及 GitHub Pages 線上網址。
 - 修正 `specs/prd.html`／`srs.html`／`sdd.html` 文件導覽列缺少 STP／STD／STR 連結的問題：這三份文件在 STP/STD/STR 陸續加入後未回頭補上連結，導致從 PRD/SRS/SDD 頁面無法直接跳到 STP/STD/STR。已在 `prd.html` 與 `scripts/build-spec-docs.mjs`（`srs.html`／`sdd.html` 產生器）補齊六份文件互連；重新產生後全部 14 支 QA 腳本 exit 0，`spec-docs` 追溯與連結數量不變。
 - 應使用者要求盤查全專案隱私資料：`qa/*_browser.py` 裡的 `/Users/` 只是斷言頁面內容不含本機路徑的防護檢查，非洩漏，不動；已內嵌套件授權標頭裡的第三方作者 email 屬開源授權附帶資訊，非使用者隱私，不動；唯一真正洩漏是 `sdd/archive/2026-07-29-rename-index-doc-links/HANDOFF.md`、`HANDOFF_PROMPT.md` 兩份 AI 交接筆記裡寫死的本機使用者名稱與目錄路徑，已改為通用寫法，內容原意不變。
+- 應使用者要求，在開頭簡介後補上一句參考來源說明：本專案功能構想參考自 [jasoncheng7115/jt-doc-tools](https://github.com/jasoncheng7115/jt-doc-tools)，實作為獨立重寫。
