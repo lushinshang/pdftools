@@ -82,8 +82,8 @@ const srsRequirements = [
     id: "SRS-FR-COM-001", title: "三工作區與 Hash 導覽",
     prd: "PRD-FR-COM-001", sdd: "SDD-CMP-SHELL-001", sddAnchor: "sdd-cmp-shell-001",
     before: "頁面已開啟。", shall: "系統必須提供圖片、PDF、Markdown 三個工作區，以 #image、#pdf、#markdown 切換且不得重新載入頁面。",
-    result: "只有目前工作區顯示，分頁狀態與 Hash 一致。", error: "未知 Hash 必須回到預設工作區。",
-    accept: "切換三個分頁後，各工作區資料保持隔離且頁面未重新載入。", test: "TEST-SHELL-001"
+    result: "只有目前工作區顯示，工作區狀態與 Hash 一致。", error: "未知 Hash 必須回到預設工作區。",
+    accept: "切換三個工作區後，各工作區資料保持隔離且頁面未重新載入。", test: "TEST-SHELL-001"
   },
   {
     id: "SRS-FR-COM-002", title: "狀態、清除與下載",

@@ -1405,3 +1405,29 @@ document-tools.html
 - 由於背景 agent 的自動回報不能取代使用者本人確認，另由接手的 session 獨立重跑 3 項關鍵驗證（JS 語法、建置冪等性、下載按鈕真實離線回歸），結果與獨立驗收 agent 一致，確認驗收結論屬實。
 - 使用者本人確認「進入歸檔流程」後，執行：git commit（commit `5cf2193`）、補上 `readme.md`「開發流程」目前規格清單與「## 變更紀錄」條目、本段 `discuss.md` 追加紀錄、移動 `sdd/rename-index-doc-links/` 至 `sdd/archive/2026-07-29-rename-index-doc-links/`。push 前另行與使用者確認。
 
+---
+
+## polish-docs-tone（2026-07-29）
+
+- **時間**：2026-07-29
+- **短名稱**：`polish-docs-tone`
+- **SDD**：`sdd/polish-docs-tone/proposal.md`、`tasks.md`
+
+### 1. 緣起
+
+使用者要求：`readme.md` 加入吸睛簡短介紹，並「重整所有文件」，語氣通順、前後文用詞一致。經 `AskUserQuestion` 確認範圍限定為 `readme.md` 與六份 `specs/*.html`（不含 `discuss.md`、`sdd/archive/` 底下的歷史紀錄），且走完整「提案 → 實作 → 歸檔」SDD 流程。
+
+### 2. 實作內容
+
+- `readme.md` 標題與「AI 編輯與維護規範」之間加入 3 句吸睛簡短介紹；未動任何既有章節或「變更紀錄」歷史段落。
+- 通讀 `prd.html`、`srs.html`、`sdd.html`、`stp.html`、`std.html`、`str.html` 全文（含 CSS 與資料表格）。實際發現的唯一真正用詞不一致：`srs.html` 的 `SRS-FR-COM-001` 卡片把「工作區」與「分頁」當同義詞交替使用（「只有目前工作區顯示，分頁狀態與 Hash 一致」接著「切換三個分頁後」），改為統一用「工作區」。其餘文件（尤其 `sdd.html`）已正確區分「分頁＝tab 控制項」與「工作區＝內容面板」，屬故意的技術用詞層次差異，不是不一致，未改動。
+- 因 `srs.html` 由 `scripts/build-spec-docs.mjs` 產生，同步修改該產生器對應資料結構的 `result`／`accept` 欄位，避免重蹈 `rename-index-doc-links` 任務發現過的產生器漂移問題。
+- `stp.html`／`std.html` 含 `qa/stp_browser.py`／`qa/std_browser.py` 的 `required_terms` 精確字串比對（分別 19 組與 5 組固定片語），盤點後判定風險較高，通讀確認文字已通順，未做任何編輯，避免誤觸導致 QA 腳本失敗。
+
+### 3. 驗證
+
+- 重跑 `node scripts/build-spec-docs.mjs`，`diff specs/srs.html`／`specs/sdd.html` 均為 0 差異。
+- 全部 14 支 QA 腳本（含 `spec-docs`、`stp`、`std`）重跑皆 `exit code 0`；`spec-docs` 輸出 `traceRows: 23`；`std` 輸出 `traceRows: 23`、`caseRows: 69`、`done: 67`、`pending: 0`、`manual: 2`，與潤飾前完全一致。
+- 派獨立 fresh agent 驗收（驗證不自驗），agent 自行重新執行上述驗證並額外抽查 5 份文件內容、`grep` 確認 `required_terms` 固定字串完整存在、確認 `qa/std_browser.py`／`qa/stp_browser.py` 本身未被改動，結論「全部通過」。
+- 使用者本人確認「歸檔」後，執行：補上 `readme.md`「開發流程」目前規格清單與「## 變更紀錄」條目、本段 `discuss.md` 追加紀錄、移動 `sdd/polish-docs-tone/` 至 `sdd/archive/2026-07-29-polish-docs-tone/`、git commit。push 前另行與使用者確認。
+

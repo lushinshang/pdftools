@@ -1,5 +1,7 @@
 # Document Tools — 單一 HTML 離線文件工具箱
 
+一個檔案，搞定圖片轉檔壓縮、PDF 合併拆分轉圖，還有 Markdown 編輯預覽——全部在瀏覽器裡本機處理，不上傳、不連線、不需安裝。雙擊 `index.html` 就能用，也能直接部署到 GitHub Pages。適合想要簡單可靠、不把檔案交給任何外部服務的人。
+
 > **AI 編輯與維護規範（必須遵守）**
 >
 > 1. 動手寫程式前，必須先完成並由使用者確認 `sdd/<短名稱>/proposal.md` 與 `tasks.md`。
@@ -171,6 +173,7 @@ index.html#markdown
 - STD findings 處理：圖片 magic bytes 驗證與 CSP／DOMPurify 規格文字修正（已歸檔）：[proposal.md](sdd/archive/2026-07-29-resolve-std-findings/proposal.md)、[tasks.md](sdd/archive/2026-07-29-resolve-std-findings/tasks.md)
 - 軟體測試報告 STR（已歸檔）：[proposal.md](sdd/archive/2026-07-29-create-str/proposal.md)、[tasks.md](sdd/archive/2026-07-29-create-str/tasks.md)
 - 主頁改名 index.html、加入規格文件連結與離線下載按鈕（已歸檔）：[proposal.md](sdd/archive/2026-07-29-rename-index-doc-links/proposal.md)、[tasks.md](sdd/archive/2026-07-29-rename-index-doc-links/tasks.md)
+- readme.md 與六份規格文件語氣潤飾（已歸檔）：[proposal.md](sdd/archive/2026-07-29-polish-docs-tone/proposal.md)、[tasks.md](sdd/archive/2026-07-29-polish-docs-tone/tasks.md)
 
 ## 驗收方式
 
@@ -237,3 +240,5 @@ index.html#markdown
 - 參考 `lushinshang/img-to-png` 曾出現的 addEventListener-對-null 錯誤（下載按鈕與被移除元素共用 class，導致下載版整支腳本監聽器全數失效），本次刻意讓下載按鈕使用獨立 class、不共用 `.doc-links-removable`，並以真實瀏覽器離線回歸測試（全新不含 `specs/` 資料夾的暫存目錄、`file://` 重新載入）驗證 0 個 page error 且上傳功能正常，避免重蹈覆轍。
 - 過程中意外發現並修復兩個與本任務無關的既有問題：`scripts/build-spec-docs.mjs`（SRS／SDD 產生器）與現行 `specs/srs.html`／`specs/sdd.html` 內容已漂移（先前 `resolve-std-findings` 手動修改文件但未同步回產生器）；`qa/spec-docs.browser.mjs` 有一個 `create-linked-spec-docs` 歸檔後未更新的殘留路徑，導致該腳本自歸檔後即無法執行。
 - `rename-index-doc-links` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-rename-index-doc-links/`；README 規格連結同步更新為歸檔位置。
+- 完成 `polish-docs-tone`：`readme.md` 標題下加入 3 句吸睛簡短介紹；通讀 `readme.md` 與六份規格文件，於 `specs/srs.html` 的 `SRS-FR-COM-001` 修正「分頁」與「工作區」被當同義詞混用之處，統一為「工作區」，並同步修改 `scripts/build-spec-docs.mjs` 對應資料結構避免產生器漂移；其餘文件通讀後文字已通順一致，未做改動。
+- `polish-docs-tone` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-polish-docs-tone/`；README 規格連結同步更新為歸檔位置。
