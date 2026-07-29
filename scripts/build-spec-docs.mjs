@@ -23,7 +23,10 @@ function docShell({ type, title, description, lead, current, sectionNav, body, n
   const navItems = [
     ["prd", "prd.html", "PRD 產品需求"],
     ["srs", "srs.html", "SRS 系統需求"],
-    ["sdd", "sdd.html", "SDD 技術設計"]
+    ["sdd", "sdd.html", "SDD 技術設計"],
+    ["stp", "stp.html", "STP 測試計畫"],
+    ["std", "std.html", "STD 測試設計"],
+    ["str", "str.html", "STR 測試報告"]
   ];
   const nav = navItems.map(([key, href, label]) =>
     `<a href="${href}"${current === key ? ' aria-current="page"' : ""}>${label}</a>`

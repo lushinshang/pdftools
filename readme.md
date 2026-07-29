@@ -243,3 +243,4 @@ index.html#markdown
 - 完成 `polish-docs-tone`：`readme.md` 標題下加入 3 句吸睛簡短介紹；通讀 `readme.md` 與六份規格文件，於 `specs/srs.html` 的 `SRS-FR-COM-001` 修正「分頁」與「工作區」被當同義詞混用之處，統一為「工作區」，並同步修改 `scripts/build-spec-docs.mjs` 對應資料結構避免產生器漂移；其餘文件通讀後文字已通順一致，未做改動。
 - `polish-docs-tone` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-polish-docs-tone/`；README 規格連結同步更新為歸檔位置。
 - 應使用者要求，補充開頭簡介內容：加入具體功能清單（圖片轉換／縮放／1 MB 壓縮、PDF 合併／拆分／轉圖／圖片化壓縮、Markdown 編輯／預覽／匯出）、單一離線檔案的特別之處，以及 GitHub Pages 線上網址。
+- 修正 `specs/prd.html`／`srs.html`／`sdd.html` 文件導覽列缺少 STP／STD／STR 連結的問題：這三份文件在 STP/STD/STR 陸續加入後未回頭補上連結，導致從 PRD/SRS/SDD 頁面無法直接跳到 STP/STD/STR。已在 `prd.html` 與 `scripts/build-spec-docs.mjs`（`srs.html`／`sdd.html` 產生器）補齊六份文件互連；重新產生後全部 14 支 QA 腳本 exit 0，`spec-docs` 追溯與連結數量不變。
