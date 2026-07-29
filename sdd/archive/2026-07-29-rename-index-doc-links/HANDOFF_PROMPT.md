@@ -1,4 +1,4 @@
-你接手一個已經幾乎完成的任務，專案在 `/Users/lanss/projects/2_Practice/tools/pdftools`（沒有 git repo 初始化在這層要注意，實際是純目錄，git 操作前請自行確認）。
+你接手一個已經幾乎完成的任務，專案在本機 `pdftools` 專案根目錄（沒有 git repo 初始化在這層要注意，實際是純目錄，git 操作前請自行確認）。
 
 請先讀這一份交接檔，裡面有完整背景、狀態與必跑驗證清單，不要跳過：
 `sdd/rename-index-doc-links/HANDOFF.md`

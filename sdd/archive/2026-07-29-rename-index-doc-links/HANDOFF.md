@@ -33,7 +33,7 @@
 ## 必跑驗證清單（照著跑一次就知道現狀是否真的沒問題）
 
 ```bash
-cd /Users/lanss/projects/2_Practice/tools/pdftools
+cd <本專案根目錄>
 
 # 1. JS 語法
 node -e "const fs=require('fs'); const html=fs.readFileSync('index.html','utf8'); const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]); scripts.forEach((s,i)=>{try{new Function(s);console.log(i,'OK')}catch(e){console.log(i,'FAIL',e.message)}})"
@@ -79,7 +79,7 @@ grep -rn "document-tools" .github/agents/ qa/*.py   # 應該是空的
 
 ## 專案的鐵律（任何 AI 接手都要遵守，不是只給我看的）
 
-見 `/Users/lanss/.claude/CLAUDE.md`（全域）與本專案 `readme.md` 開頭「AI 編輯與維護規範」：
+見全域 `~/.claude/CLAUDE.md` 與本專案 `readme.md` 開頭「AI 編輯與維護規範」：
 - 動手改規格/程式前，先有 `sdd/<短名稱>/proposal.md`＋`tasks.md` 並經使用者確認
 - `discuss.md` 嚴格 append-only，只能在末端追加，不能改動既有內容
 - 不得刪除既有檔案、需求、功能或歷史紀錄

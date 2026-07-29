@@ -244,3 +244,4 @@ index.html#markdown
 - `polish-docs-tone` 完成使用者驗收並歸檔至 `sdd/archive/2026-07-29-polish-docs-tone/`；README 規格連結同步更新為歸檔位置。
 - 應使用者要求，補充開頭簡介內容：加入具體功能清單（圖片轉換／縮放／1 MB 壓縮、PDF 合併／拆分／轉圖／圖片化壓縮、Markdown 編輯／預覽／匯出）、單一離線檔案的特別之處，以及 GitHub Pages 線上網址。
 - 修正 `specs/prd.html`／`srs.html`／`sdd.html` 文件導覽列缺少 STP／STD／STR 連結的問題：這三份文件在 STP/STD/STR 陸續加入後未回頭補上連結，導致從 PRD/SRS/SDD 頁面無法直接跳到 STP/STD/STR。已在 `prd.html` 與 `scripts/build-spec-docs.mjs`（`srs.html`／`sdd.html` 產生器）補齊六份文件互連；重新產生後全部 14 支 QA 腳本 exit 0，`spec-docs` 追溯與連結數量不變。
+- 應使用者要求盤查全專案隱私資料：`qa/*_browser.py` 裡的 `/Users/` 只是斷言頁面內容不含本機路徑的防護檢查，非洩漏，不動；已內嵌套件授權標頭裡的第三方作者 email 屬開源授權附帶資訊，非使用者隱私，不動；唯一真正洩漏是 `sdd/archive/2026-07-29-rename-index-doc-links/HANDOFF.md`、`HANDOFF_PROMPT.md` 兩份 AI 交接筆記裡寫死的本機使用者名稱與目錄路徑，已改為通用寫法，內容原意不變。
